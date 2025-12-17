@@ -1,0 +1,257 @@
+
+/* === CONTAINER PRINCIPAL === */
+.space-y-6 {
+  max-width: 1100px;
+  margin: 2rem auto;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  animation: fadeIn 0.6s ease-in-out;
+  border: 1px solid var(--gray-dark);
+}
+
+/* === ANIMATION FADE IN === */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === CARDS GÉNÉRALES === */
+.card {
+  background: var(--white);
+  border: 1px solid var(--gray-dark);
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+.card-header {
+  padding: 1rem 1.5rem;
+  background: linear-gradient(135deg, var(--red), var(--red-light));
+  color: var(--white);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+}
+
+.card-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(to right, var(--yellow), var(--yellow-light));
+}
+
+.card-body {
+  padding: 1.75rem;
+}
+/* Container pour aligner le bouton à droite */
+.btn-container button{
+  float: right;
+  margin-top: 1.5rem;
+}
+
+
+
+/* === BOUTONS === */
+.btn {
+  padding: 0.6rem 1.25rem;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  border: none;
+  background-color: var(--white);
+  color: var(--red);
+  margin-right: -710px;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  background-color: var(--yellow);
+  color: var(--white);
+}
+
+.btn.bg-red-600 { background-color: var(--red-dark); color: var(--white); }
+.btn.bg-red-600:hover { background-color: #7f1d1d; }
+
+.btn.bg-blue-600 { background-color: var(--blue-dark); color: var(--white); }
+.btn.bg-blue-600:hover { background-color: #ca8a04; }
+
+.btn.bg-yellow-500 { background-color: var(--yellow-dark); color: var(--black); }
+.btn.bg-yellow-500:hover { background-color: #ca8a04; }
+
+/* === BADGE PRÉSENT === */
+.badge-present {
+  padding: 0.4rem 1rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: #15803d; /* vert foncé */
+  background-color: #dcfce7; /* vert clair */
+  border: 1px solid #15803d;
+  transition: transform 0.3s ease;
+}
+
+/* === BADGE ABSENT === */
+.badge-absent {
+  padding: 0.4rem 1rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: #dc2626; /* rouge */
+  background-color: #fee2e2; /* rouge clair */
+  border: 1px solid #dc2626;
+  transition: transform 0.3s ease;
+}
+
+.badge-present:hover,
+.badge-absent:hover {
+  transform: scale(1.05);
+}
+.badge-container {
+  display: flex;
+  justify-content: flex-end;
+}
+
+
+
+/* === LISTE DES NAGEURS === */
+.flex.items-center.justify-between.p-4.border.rounded-md {
+  background-color: var(--white);
+  border: 1px solid var(--gray-dark);
+  border-radius: 12px;
+  transition: background-color 0.3s ease, box-shadow 0.2s ease;
+}
+.flex.items-center.justify-between.p-4.border.rounded-md:hover {
+  background-color: #fef2f2;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* === STATISTIQUES HORIZONTALES === */
+.grid.md\:grid-cols-4 {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: nowrap;
+  margin-bottom: 3rem; /* Ajoute un espace de 48px */
+
+}
+.grid.md\:grid-cols-4 > .card {
+  flex: 1;
+  min-width: 0;
+}
+
+/* === CARTES STATISTIQUES AVEC ANIMATION === */
+.card.border-l-4 {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  background: linear-gradient(135deg, #ffffff, #f9fafb);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+}
+.card.border-l-4:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+}
+.card.border-l-blue-500 {
+  border-left: 6px solid #6b6d71;
+  background: linear-gradient(135deg, #e0f2fe, #ffffff);
+}
+.card.border-l-green-500 {
+  border-left: 6px solid #10b981;
+  background: linear-gradient(135deg, #d1fae5, #ffffff);
+}
+.card.border-l-red-500 {
+  border-left: 6px solid #ef4444;
+  background: linear-gradient(135deg, #fee2e2, #ffffff);
+}
+.card.border-l-purple-500 {
+  border-left: 6px solid #facc15;
+  background: linear-gradient(135deg, #fef3c7, #ffffff);
+}
+
+.card .p-3 {
+  background-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(4px);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: bounceIn 0.5s ease;
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0.8); opacity: 0.5; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* === MODAL STYLES === */
+.fixed.inset-0.bg-black.bg-opacity-50 {
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+.bg-white.rounded-lg.shadow-xl {
+  background: var(--white);
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.bg-red-600.text-white.p-6.rounded-t-lg {
+  background-color: var(--red-dark);
+  color: var(--white);
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  font-weight: 700;
+}
+
+.bg-red-600.text-white.p-6.rounded-t-lg button:hover {
+  color: var(--yellow);
+}
+
+/* === FORM LABELS === */
+label.block {
+  font-weight: 600;
+  color: var(--black);
+  margin-bottom: 0.25rem;
+}
+
+.text-sm.text-gray-900 {
+  color: var(--black-dark);
+  font-size: 0.95rem;
+}
+
+/* === SPINNER === */
+.fa-spinner.fa-spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+
+
+
+
+
+

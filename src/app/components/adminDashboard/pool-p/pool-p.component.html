@@ -1,0 +1,215 @@
+<div class="container-fluid mt-4 animate__animated animate__fadeIn">
+  <!-- Bouton Retour -->
+  <div class="mb-3">
+    <button class="btn btn-back" (click)="goBack()">
+      <i class="fas fa-arrow-left"></i> Retour
+    </button>
+  </div>
+
+  <div class="card shadow-lg">
+    <div class="card-header" style="background-color: var(--ftn-blue); color: var(--ftn-white);">
+      <div class="d-flex justify-content-between align-items-center">
+        <h2 class="mb-0">Gestion des Bassins</h2>
+        <button class="btn btn-light" (click)="openAddModal()">
+          <i class="fas fa-plus"></i> Ajouter un Bassin
+        </button>
+      </div>
+    </div>
+    
+    <div class="card-body">
+       <div class="d-flex justify-content-between align-items-center mt-3">
+        <div class="form-group">
+          <input type="text" class="form-control" placeholder="Rechercher un bassin..." 
+                 [(ngModel)]="searchTerm" (input)="filtrerBassins()">
+        </div>
+        <div>
+          <span class="badge badge-pill" style="background-color: var(--ftn-light-blue); color: white;">
+            {{ bassinsFiltres.length }} bassin(s)
+          </span>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead style="background-color: var(--ftn-blue); color: var(--ftn-white);">
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Nom</th>
+              <th scope="col">Adresse</th>
+              <th scope="col">Couloirs</th>
+              <th scope="col">Profondeur</th>
+              <th scope="col">Longueur</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let bassin of bassinsFiltres; let i = index" class="animate__animated animate__fadeInUp" [style.animation-delay]="i*0.05 + 's'">
+              <th scope="row" data-label="#">{{ i + 1 }}</th>
+              <td data-label="Nom">{{ bassin.nom }}</td>
+              <td data-label="Adresse">{{ bassin.adresse }}</td>
+              <td data-label="Couloirs">{{ bassin.nombreCouloirs }}</td>
+              <td data-label="Profondeur">{{ bassin.profondeur }} m</td>
+              <td data-label="Longueur">{{ bassin.longueur }} m</td>
+              <td data-label="Actions">
+                <div class="btn-group" role="group">
+                  <button class="btn btn-sm btn-edit" (click)="openEditModal(bassin)">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="btn btn-sm btn-delete" (click)="openDeleteModal(bassin.id)">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+     
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ajout/Modification -->
+<!-- Modal Ajout/Modification -->
+<div class="modal fade" [class.show]="showFormModal" [style.display]="showFormModal ? 'block' : 'none'">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header" style="background-color: var(--ftn-blue); color: var(--ftn-white);">
+        <h5 class="modal-title">{{ isEditing ? 'Modifier' : 'Ajouter' }} un Bassin</h5>
+      </div>
+      <div class="modal-body">
+        <form #bassinForm="ngForm" (ngSubmit)="submitForm()" novalidate>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Nom</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="currentBassin.nom"
+                  name="nom"
+                  required
+                  minlength="2"
+                  maxlength="100"
+                  #nom="ngModel"
+                />
+                <div *ngIf="nom.invalid && (nom.touched || bassinForm.submitted)" class="text-danger">
+                  Le nom est requis (2 à 100 caractères).
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Adresse</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="currentBassin.adresse"
+                  name="adresse"
+                  required
+                  minlength="5"
+                  maxlength="255"
+                  #adresse="ngModel"
+                />
+                <div *ngIf="adresse.invalid && (adresse.touched || bassinForm.submitted)" class="text-danger">
+                  L’adresse est requise (5 à 255 caractères).
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label>Nombre de Couloirs</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  [(ngModel)]="currentBassin.nombreCouloirs"
+                  name="nombreCouloirs"
+                  required
+                  min="1"
+                  max="20"
+                  #nombreCouloirs="ngModel"
+                />
+                <div *ngIf="nombreCouloirs.invalid && (nombreCouloirs.touched || bassinForm.submitted)" class="text-danger">
+                  Entrez un nombre entre 1 et 20.
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label>Profondeur (m)</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  class="form-control"
+                  [(ngModel)]="currentBassin.profondeur"
+                  name="profondeur"
+                  required
+                  min="0.5"
+                  max="10"
+                  #profondeur="ngModel"
+                />
+                <div *ngIf="profondeur.invalid && (profondeur.touched || bassinForm.submitted)" class="text-danger">
+                  Profondeur entre 0.5 m et 10 m requise.
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label>Longueur (m)</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  [(ngModel)]="currentBassin.longueur"
+                  name="longueur"
+                  required
+                  min="10"
+                  max="100"
+                  #longueur="ngModel"
+                />
+                <div *ngIf="longueur.invalid && (longueur.touched || bassinForm.submitted)" class="text-danger">
+                  Longueur entre 10 m et 100 m requise.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeFormModal()">Annuler</button>
+            <button type="submit" class="btn btn-save" [disabled]="!bassinForm.valid">
+              {{ isEditing ? 'Mettre à jour' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Suppression -->
+<div class="modal fade" [class.show]="showDeleteModal" [style.display]="showDeleteModal ? 'block' : 'none'">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header" style="background-color: var(--ftn-blue); color: white;">
+        <h5 class="modal-title">Confirmation de suppression</h5>
+      </div>
+      <div class="modal-body">
+        Êtes-vous sûr de vouloir supprimer ce bassin ? Cette action est irréversible.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeDeleteModal()">Annuler</button>
+        <button type="button" class="btn" (click)="confirmDelete()" style="background-color: var(--ftn-light-blue); color: white;">Confirmer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop fade" 
+     [class.show]="showFormModal || showDeleteModal" 
+     [style.display]="(showFormModal || showDeleteModal) ? 'block' : 'none'" 
+     (click)="closeAllModals()"></div>

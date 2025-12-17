@@ -1,0 +1,78 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <img src="assets/images/Logo_EST.png" alt="FTN Logo" class="auth-logo">
+      <h2>Connexion à votre compte</h2>
+      <p>Accédez à votre espace membre</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+      <!-- Message d'erreur global -->
+      <div *ngIf="errorMessage" class="error-message-global">
+        {{ errorMessage }}
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" formControlName="email" placeholder="votre@email.com">
+        <div *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched" class="error-message">
+          Veuillez entrer une adresse email valide
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="motDePasse">Mot de passe</label>
+        <div class="password-input-container">
+          <input 
+            [type]="showPassword ? 'text' : 'password'" 
+            id="motDePasse" 
+            formControlName="motDePasse" 
+            placeholder="••••••••">
+          <button 
+            type="button" 
+            class="toggle-password" 
+            (click)="showPassword = !showPassword">
+            <i class="fas" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+          </button>
+        </div>
+        <div *ngIf="loginForm.get('motDePasse')?.invalid && loginForm.get('motDePasse')?.touched" class="error-message">
+          Le mot de passe doit contenir au moins 6 caractères
+        </div>
+      </div>
+
+      <div class="form-options">
+        <div class="remember-me">
+          <input type="checkbox" id="remember" formControlName="rememberMe">
+          <label for="remember">Se souvenir de moi</label>
+        </div>
+        <a routerLink="/forgot-password" class="forgot-password">Mot de passe oublié ?</a>
+      </div>
+
+      <!-- Ajout du reCAPTCHA -->
+      <div class="captcha-container">
+        <re-captcha formControlName="recaptcha"></re-captcha>
+        <div *ngIf="loginForm.get('recaptcha')?.invalid " class="error-message">
+          Veuillez confirmer que vous n'êtes pas un robot
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="loginForm.invalid || isLoading">
+        <span *ngIf="!isLoading">Se connecter</span>
+        <span *ngIf="isLoading" class="spinner"></span>
+      </button>
+
+      <div class="divider">
+        <span>ou</span>
+      </div>
+
+      <button type="button" class="btn-google" (click)="loginWithGoogle()">
+        <img src="assets/images/google-icon.png" alt="Google Icon" class="google-icon">
+        Se connecter avec Google
+      </button>
+
+      <div class="auth-footer">
+        <p>Pas encore membre ? <a routerLink="/signUp">Créer un compte</a></p>
+      </div>
+    </form>
+  </div>
+</div>

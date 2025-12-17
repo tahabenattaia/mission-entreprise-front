@@ -1,0 +1,39 @@
+/* Simple Color Palette - Red, Yellow, Black */
+:root {
+  /* Main Colors */
+  --red: #dc2626;
+  --red-light: #ef4444;
+  --red-dark: #b91c1c;
+  
+  --yellow: #fbbf24;
+  --yellow-light: #fcd34d;
+  --yellow-dark: #f59e0b;
+  
+  --black: #000000;
+  --black-light: #374151;
+  --black-lighter: #6b7280;
+  
+  --white: #ffffff;
+  --gray: #f3f4f6;
+  --gray-dark: #d1d5db;
+
+    /* State Colors */
+  --success: #10b981;
+  --info: #3b82f6;
+  --warning: var(--yellow);
+  --danger: var(--red);
+
+
+}
+
+/* Quick utility classes */
+.text-red { color: var(--red); }
+.text-yellow { color: var(--yellow); }
+.text-black { color: var(--black); }
+.text-white { color: var(--white); }
+
+.bg-red { background-color: var(--red); }
+.bg-yellow { background-color: var(--yellow); }
+.bg-black { background-color: var(--black); }
+.bg-white { background-color: var(--white); }
+.bg-gray { background-color: var(--gray); }

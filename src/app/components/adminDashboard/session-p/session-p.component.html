@@ -1,0 +1,330 @@
+<div class="container-fluid mt-4 animate__animated animate__fadeIn">
+
+  <!-- Bouton Retour -->
+  <div class="mb-3">
+    <button class="btn btn-back" (click)="goBack()">
+      <i class="fas fa-arrow-left"></i> Retour
+    </button>
+  </div>
+
+  <!-- Carte principale -->
+  <div class="card shadow-lg">
+    <div class="card-header" style="background-color: var(--ftn-blue); color: var(--ftn-white);">
+      <div class="d-flex justify-content-between align-items-center">
+        <h2 class="mb-0">Gestion des Séances</h2>
+        <div class="d-flex gap-2">
+          <button class="btn btn-light" (click)="openAddModal()">
+            <i class="fas fa-plus"></i> Ajouter une Séance
+          </button>
+          <button class="btn btn-light" (click)="sendPlanningToTrainers()" [disabled]="sendingPlanning">
+            <i class="fas fa-paper-plane"></i> 
+            {{ sendingPlanning ? 'Envoi en cours...' : 'Envoyer le Planning' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body">
+        
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="form-group mb-0 w-50">
+          <input type="text" class="form-control" placeholder="Rechercher une séance..."
+                 [(ngModel)]="searchTerm" (input)="filterSeances()">
+        </div>
+        <div>
+          <span class="badge badge-pill"
+                style="background-color: var(--ftn-light-blue); color: white;">
+            {{ seancesFiltres.length }} séance(s)
+          </span>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead style="background-color: var(--ftn-blue); color: var(--ftn-white);">
+            <tr>
+              <th>#</th>
+              <th>Titre</th>
+              <th>Date/Début</th>
+              <th>Date/Fin</th>
+              <th>Bassin</th>
+              <th>Entraîneur</th>
+              <th>Capacité</th>
+              <th>Niveau</th>
+              <th>Couloirs</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+         <tbody>
+  <tr *ngFor="let seance of seancesFiltres; let i = index">
+    <th scope="row">{{ i + 1 }}</th>
+    <td>{{ seance.titre }}</td>
+    <td>{{ seance.dateDebut | date:'dd/MM/yyyy HH:mm' }}</td>
+    <td>{{ seance.dateFin | date:'dd/MM/yyyy HH:mm' }}</td>
+    <td>{{ seance.bassin?.nom }}</td>
+    <td>{{ seance.entraineur?.prenom }} {{ seance.entraineur?.nom }}</td>
+    <td>{{ seance.capaciteMax }}</td>
+    <td>{{ seance.niveau }}</td>
+    <td>
+      <span *ngIf="seance.couloirsReserves?.length">
+        {{ seance.couloirsReserves.join(', ') }}
+      </span>
+      <span *ngIf="!seance.couloirsReserves?.length">—</span>
+    </td>
+    <td>
+      <span class="badge" [ngClass]="seance.estAnnulee ? 'badge-danger' : 'badge-success'">
+        {{ seance.estAnnulee ? 'Annulée' : 'Active' }}
+      </span>
+    </td>
+    <td>
+      <div class="btn-group">
+        <button class="btn btn-sm btn-edit" (click)="openFormModal(seance)">
+          <i class="fas fa-edit"></i>
+        </button>
+        <button class="btn btn-sm btn-delete" (click)="openDeleteModal(seance.id)">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+    </td>
+  </tr>
+</tbody>
+
+        </table>
+      </div>
+
+      <!-- Modal de confirmation d'envoi -->
+      <div class="modal fade show"
+           [class.show]="showSendModal"
+           [style.display]="showSendModal ? 'block' : 'none'"
+           tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header" style="background-color: var(--ftn-blue); color: var(--ftn-white);">
+              <h5 class="modal-title">Confirmation d'envoi</h5>
+            </div>
+            <div class="modal-body">
+              <p>Êtes-vous sûr de vouloir envoyer le planning à tous les entraîneurs ?</p>
+              <p class="text-muted">Chaque entraîneur recevra uniquement ses propres séances par email.</p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" (click)="closeSendModal()">Annuler</button>
+              <button type="button" class="btn btn-save" (click)="confirmSendPlanning()">
+                <i class="fas fa-paper-plane"></i> Confirmer l'envoi
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Ajout / Modification -->
+      <div class="modal fade show"
+           [class.show]="showFormModal"
+           [style.display]="showFormModal ? 'block' : 'none'"
+           tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header" style="background-color: var(--ftn-blue); color: var(--ftn-white);">
+              <h5 class="modal-title">{{ isEditing ? 'Modifier' : 'Ajouter' }} une Séance</h5>
+            </div>
+            <div class="modal-body">
+             <form #seanceForm="ngForm" (ngSubmit)="submitForm()">
+  <div class="row">
+    <!-- Titre -->
+    <div class="col-md-6">
+      <div class="form-group">
+        <label>Titre</label>
+        <input type="text" class="form-control" [(ngModel)]="currentSeance.titre"
+               name="titre" required #titre="ngModel">
+        <div *ngIf="titre.invalid && (titre.dirty || titre.touched)" class="text-danger">
+          Le titre est requis.
+        </div>
+      </div>
+    </div>
+
+    <!-- Capacité -->
+    <div class="col-md-6">
+      <div class="form-group">
+        <label>Capacité Max</label>
+        <input type="number" class="form-control" [(ngModel)]="currentSeance.capaciteMax"
+               name="capaciteMax" required min="1" #capaciteMax="ngModel">
+        <div *ngIf="capaciteMax.invalid && (capaciteMax.dirty || capaciteMax.touched)" class="text-danger">
+          Capacité requise (minimum 1).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dates -->
+  <div class="row">
+    <div class="col-md-6">
+      <div class="form-group">
+        <label>Date de Début</label>
+        <input type="datetime-local" class="form-control"
+               [(ngModel)]="currentSeance.dateDebut" name="dateDebut" required #dateDebut="ngModel">
+        <div *ngIf="dateDebut.invalid && (dateDebut.dirty || dateDebut.touched)" class="text-danger">
+          La date de début est requise.
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="form-group">
+        <label>Date de Fin</label>
+        <input type="datetime-local" class="form-control"
+               [(ngModel)]="currentSeance.dateFin" name="dateFin" required #dateFin="ngModel">
+        <div *ngIf="dateFin.invalid && (dateFin.dirty || dateFin.touched)" class="text-danger">
+          La date de fin est requise.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Erreur sur la durée -->
+  <div *ngIf="isDateInvalid()" class="text-danger">
+    Les dates doivent être le même jour et espacées d’au moins 30 minutes.
+  </div>
+
+  <!-- Entraîneur -->
+  <div class="row">
+    <div class="col-md-6">
+      <div class="form-group">
+        <label>Entraîneur</label>
+        <select class="form-control"
+                [(ngModel)]="currentSeance.entraineur"
+                [compareWith]="compareById"
+                name="entraineur"
+                required
+                #entraineur="ngModel">
+          <option [ngValue]="null" disabled selected>-- Choisir un entraîneur --</option>
+          <option *ngFor="let entraineur of entraineurs" [ngValue]="entraineur">
+            {{ entraineur.prenom }} {{ entraineur.nom }}
+          </option>
+        </select>
+        <div *ngIf="entraineur.invalid && (entraineur.dirty || entraineur.touched)" class="text-danger">
+          Entraîneur requis.
+        </div>
+      </div>
+    </div>
+
+    <!-- Bassin -->
+    <div class="col-md-6">
+      <div class="form-group">
+        <label>Bassin</label>
+        <select class="form-control"
+                [(ngModel)]="currentSeance.bassin"
+                [compareWith]="compareById"
+                name="bassin"
+                required
+                #bassin="ngModel">
+          <option [ngValue]="null" disabled selected>-- Choisir un bassin --</option>
+          <option *ngFor="let bassin of bassins" [ngValue]="bassin">
+            {{ bassin.nom }}
+          </option>
+        </select>
+        <div *ngIf="bassin.invalid && (bassin.dirty || bassin.touched)" class="text-danger">
+          Bassin requis.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Niveau -->
+  <div class="form-group">
+    <label>Niveau</label>
+    <select class="form-control" [(ngModel)]="currentSeance.niveau" name="niveau"
+            required #niveau="ngModel">
+      <option value="" disabled selected>-- Choisir un niveau --</option>
+      <option value="ECOLE">École</option>
+      <option value="MINIME">Minime</option>
+      <option value="CADET">Cadet</option>
+      <option value="JUNIOR">Junior</option>
+      <option value="SENIOR">Senior</option>
+    </select>
+    <div *ngIf="niveau.invalid && (niveau.dirty || niveau.touched)" class="text-danger">
+      Niveau requis.
+    </div>
+  </div>
+
+  <!-- Couloirs -->
+  <div class="form-group">
+    <label>Couloirs à réserver</label>
+    <div class="form-check" *ngFor="let numero of getCouloirsDisponibles()">
+      <input type="checkbox"
+             class="form-check-input"
+             [id]="'couloir-' + numero"
+             [value]="numero"
+             (change)="toggleCouloir(numero, $event)"
+             [checked]="currentSeance.couloirsReserves.includes(numero)">
+      <label class="form-check-label" [for]="'couloir-' + numero">
+        Couloir {{ numero }}
+      </label>
+    </div>
+    <div *ngIf="!isCouloirSelectionValid()" class="text-danger">
+      Veuillez sélectionner au moins un couloir.
+    </div>
+  </div>
+
+  <!-- Description -->
+  <div class="form-group">
+    <label>Description</label>
+    <textarea class="form-control" [(ngModel)]="currentSeance.description"
+              name="description" rows="3" required #description="ngModel"></textarea>
+    <div *ngIf="description.invalid && (description.dirty || description.touched)" class="text-danger">
+      Description requise.
+    </div>
+  </div>
+
+  <!-- Annulée -->
+  <div class="form-group form-check">
+    <input type="checkbox" class="form-check-input"
+           [(ngModel)]="currentSeance.estAnnulee" name="estAnnulee">
+    <label class="form-check-label">Séance annulée</label>
+  </div>
+
+  <!-- Boutons -->
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="closeFormModal()">Annuler</button>
+    <button type="submit"
+            class="btn btn-save"
+            [disabled]="seanceForm.invalid || isDateInvalid() || !isCouloirSelectionValid()">
+      {{ isEditing ? 'Mettre à jour' : 'Enregistrer' }}
+    </button>
+  </div>
+</form>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal de Suppression -->
+      <div class="modal fade show"
+           [class.show]="showDeleteModal"
+           [style.display]="showDeleteModal ? 'block' : 'none'"
+           tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header" style="background-color: var(--ftn-light-blue); color: white;">
+              <h5 class="modal-title">Confirmation de suppression</h5>
+            </div>
+            <div class="modal-body">
+              Êtes-vous sûr de vouloir supprimer cette séance ? Cette action est irréversible.
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" (click)="closeDeleteModal()">Annuler</button>
+              <button type="button" class="btn" (click)="confirmDelete()"
+                      style="background-color: var(--ftn-light-blue); color: white;">Confirmer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Backdrop -->
+      <div class="modal-backdrop fade"
+           [class.show]="showFormModal || showDeleteModal || showSendModal"
+           [style.display]="(showFormModal || showDeleteModal || showSendModal) ? 'block' : 'none'">
+      </div>
+
+    </div>
+  </div>
+</div>

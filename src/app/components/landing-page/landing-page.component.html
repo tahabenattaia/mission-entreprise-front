@@ -1,0 +1,378 @@
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="container">
+      <div class="row align-items-center min-vh-100">
+        <div class="col-lg-8 mx-auto text-center">
+          <div class="hero-badge">
+            <span class="badge-text">Depuis 1919</span>
+          </div>
+          <h1 class="hero-title">
+            <span class="title-main">Esperance Sportive</span>
+            <span class="title-sub">Section Natation</span>
+          </h1>
+          <p class="hero-description">
+            Rejoignez la famille Mkachkha et plongez dans l'excellence. 
+            Plus qu'un club, une tradition de champions qui écrit l'histoire 
+            de la natation tunisienne depuis des décennies.
+          </p>
+          <div class="hero-stats">
+            <div class="stat-item">
+              <div class="stat-number">100+</div>
+              <div class="stat-label">Athlètes compétitifs</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">300+</div>
+              <div class="stat-label">Nageurs membres</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">50+</div>
+              <div class="stat-label">Titres remportés</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="about-section py-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="about-content">
+          <h2 class="section-title">
+            <span class="title-accent">Une Histoire</span>
+            <span class="title-main">Légendaire</span>
+          </h2>
+          <p class="section-description">
+            La section natation de l'Esperance Sportive de Tunis a toujours été une source de fierté 
+            pour le sport national, produisant des figures éminentes de la natation africaine et arabe.
+          </p>
+          <div class="champions-list">
+            <h4>Nos Légendes</h4>
+            <div class="champion-item">
+              <span class="champion-name">Meriem Mizouni</span>
+              <span class="champion-titles">Titres Arabes, Africains, Méditerranéens</span>
+            </div>
+            <div class="champion-item">
+              <span class="champion-name">Senda Gharbi</span>
+              <span class="champion-titles">Championne Légendaire</span>
+            </div>
+            <div class="champion-item">
+              <span class="champion-name">Saloua Obba</span>
+              <span class="champion-titles">Excellence Continentale</span>
+            </div>
+            <div class="champion-item">
+              <span class="champion-name">Ali Gharbi</span>
+              <span class="champion-titles">Champion Multidisciplinaire</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="about-image">
+          <div class="image-placeholder">
+              <img src="https://sport.tunisienumerique.com/wp-content/uploads/2025/04/natahaaffanaoui-est.jpg" alt="">
+          </div>
+          <div class="about-stats">
+            <div class="stat-card">
+              <div class="stat-icon">🏆</div>
+              <div class="stat-info">
+                <div class="stat-title">Dominance</div>
+                <div class="stat-desc">1980s-1990s</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- News Section -->
+<section class="news-section py-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-12">
+        <h2 class="section-title text-center mb-5">
+          <span class="title-accent">Dernières</span>
+          <span class="title-main">Actualités</span>
+        </h2>
+      </div>
+    </div>
+    
+    <!-- Loading State -->
+    <div class="row" *ngIf="loading">
+      <div class="col-12">
+        <div class="news-loading">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Chargement...</span>
+          </div>
+          <p>Chargement des actualités...</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Error State -->
+    <div class="row" *ngIf="error && !loading">
+      <div class="col-12">
+        <div class="news-error">
+          <i class="fas fa-exclamation-triangle"></i>
+          <p>Erreur lors du chargement des actualités.</p>
+          <button class="btn btn-primary-custom" (click)="loadNews()">
+            <i class="fas fa-redo"></i>
+            Réessayer
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- News Items -->
+    <div class="row" *ngIf="!loading && !error && newsItems && newsItems.length > 0">
+      <div class="col-lg-4 col-md-6 mb-4" *ngFor="let item of newsItems.slice(0, 6)">
+        <app-news-item [item]="item"></app-news-item>
+      </div>
+    </div>
+    
+    <!-- No News State -->
+    <div class="row" *ngIf="!loading && !error && (!newsItems || newsItems.length === 0)">
+      <div class="col-12">
+        <div class="no-news">
+          <i class="fas fa-newspaper"></i>
+          <p>Aucune actualité disponible pour le moment.</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- View All Button -->
+    <div class="row mt-4" *ngIf="!loading && !error && newsItems && newsItems.length > 0">
+      <div class="col-12 text-center">
+        <a routerLink="/actualites" class="btn btn-outline-custom">
+          Voir toutes les actualités
+          <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Join Coaches Section -->
+<section id="coaches" class="coaches-section py-5">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-6">
+        <div class="coaches-content">
+          <h2 class="section-title">
+            <span class="title-accent">Rejoignez Notre</span>
+            <span class="title-main">Équipe d'Entraîneurs</span>
+          </h2>
+          <p class="section-description">
+            Vous êtes passionné de natation et souhaitez transmettre votre savoir ? 
+            Rejoignez l'équipe technique légendaire de l'Esperance et participez 
+            à la formation des futurs champions.
+          </p>
+          <div class="requirements-list">
+            <h4>Nous Recherchons :</h4>
+            <div class="requirement-item">
+              <i class="fas fa-check-circle"></i>
+              <span>Entraîneurs certifiés en natation</span>
+            </div>
+            <div class="requirement-item">
+              <i class="fas fa-check-circle"></i>
+              <span>Spécialistes en water-polo</span>
+            </div>
+            <div class="requirement-item">
+              <i class="fas fa-check-circle"></i>
+              <span>Formateurs jeunes nageurs</span>
+            </div>
+            <div class="requirement-item">
+              <i class="fas fa-check-circle"></i>
+              <span>Préparateurs physiques aquatiques</span>
+            </div>
+          </div>
+          <div class="coaches-actions">
+            <a routerLink="/demande-entraineur">
+              <button class="btn btn-outline">Rejoignez notre équipe d'entraîneurs</button>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="coaches-image">
+          <div class="image-placeholder"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Club Info Section -->
+<section class="club-info-section py-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-12">
+        <h2 class="section-title text-center mb-5">
+          <span class="title-accent">Esperance Sportive</span>
+          <span class="title-main">de Tunis</span>
+        </h2>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-lg-8 mx-auto">
+        <div class="club-description">
+          <p class="lead">
+            <strong>L'Esperance Sportive de Tunis est, avant tout, une famille</strong> — liée par une connexion 
+            inébranlable qui transcende les générations et les frontières. Plus qu'un simple esprit collectif, 
+            chaque membre porte fièrement les valeurs fondamentales d'unité, de solidarité et de respect.
+          </p>
+          <p>
+            Le rouge de la passion et le jaune de la gloire représentent, depuis plus d'un siècle, 
+            l'esprit indomptable d'un peuple. Porté par la passion de ses supporters dévoués, 
+            affectueusement appelés <strong>"Mkachkha"</strong>, le club continue d'écrire l'histoire de la grandeur sportive.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="row mt-5">
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="info-card">
+          <div class="info-icon">📅</div>
+          <div class="info-content">
+            <h4>Fondation</h4>
+            <p>1919</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="info-card">
+          <div class="info-icon">🎨</div>
+          <div class="info-content">
+            <h4>Couleurs</h4>
+            <p>Rouge et Jaune</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="info-card">
+          <div class="info-icon">🏟️</div>
+          <div class="info-content">
+            <h4>Stades</h4>
+            <p>Hammadi Agrebi / El Menzah</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="info-card">
+          <div class="info-icon">👑</div>
+          <div class="info-content">
+            <h4>Surnom</h4>
+            <p>Mkachkha</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="info-card">
+          <div class="info-icon">👔</div>
+          <div class="info-content">
+            <h4>Président</h4>
+            <p>Mohamed Meddeb</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="info-card">
+          <div class="info-icon">🌍</div>
+          <div class="info-content">
+            <h4>Confédération</h4>
+            <p>CAF</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Avis Section - MISE À JOUR -->
+<section class="feedback-section py-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-12 text-center mb-4">
+        <h2 class="section-title">
+          <span class="title-accent">Votre</span>
+          <span class="title-main">Avis Compte</span>
+        </h2>
+        <p class="section-description">
+          Partagez votre opinion sur notre site et aidez-nous à nous améliorer !
+        </p>
+      </div>
+      <div class="col-lg-8 mx-auto">
+        <!-- Message de succès -->
+        <div *ngIf="avisSubmitted" class="alert alert-success alert-dismissible fade show" role="alert">
+          <i class="fas fa-check-circle me-2"></i>
+          <strong>Merci !</strong> Votre avis a été envoyé avec succès. Il sera examiné par notre équipe.
+          
+        </div>
+
+        <!-- Message d'erreur -->
+        <div *ngIf="avisError" class="alert alert-danger alert-dismissible fade show" role="alert">
+          <i class="fas fa-exclamation-triangle me-2"></i>
+          {{ avisError }}
+          <button type="button" class="btn-close" (click)="avisError = ''"></button>
+        </div>
+
+        <!-- Formulaire d'avis -->
+        <form (ngSubmit)="onSubmitAvis()" #avisForm="ngForm">
+          <div class="mb-3">
+            <textarea 
+              class="form-control" 
+              rows="5" 
+              placeholder="Votre avis..."
+              [(ngModel)]="avisContent"
+              name="avisContent"
+              #avisTextarea="ngModel"
+              required
+              minlength="10"
+              maxlength="1000"
+              [disabled]="isSubmittingAvis">
+            </textarea>
+            <div class="form-text">
+              <small class="text-muted">
+                {{ avisContent.length }}/1000 caractères
+                <span *ngIf="avisContent.length < 10 && avisContent.length > 0" class="text-warning">
+                  (minimum 10 caractères)
+                </span>
+              </small>
+            </div>
+          </div>
+          
+          <div class="d-flex justify-content-between align-items-center">
+            <button 
+              type="submit" 
+              class="btn btn-primary-custom"
+              [disabled]="isSubmittingAvis || avisForm.invalid || !avisContent.trim()">
+              <span *ngIf="isSubmittingAvis" class="spinner-border spinner-border-sm me-2"></span>
+              <i *ngIf="!isSubmittingAvis" class="fas fa-paper-plane me-2"></i>
+              {{ isSubmittingAvis ? 'Envoi en cours...' : 'Envoyer' }}
+            </button>
+            
+            <button 
+              type="button" 
+              class="btn btn-outline-secondary"
+              (click)="resetAvisForm()"
+              [disabled]="isSubmittingAvis">
+              <i class="fas fa-times me-2"></i>
+              Effacer
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

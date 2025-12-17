@@ -1,0 +1,226 @@
+<div class="signup-container">
+  <div class="signup-card">
+    <div class="header">
+      <h1>Demande d'entraîneur</h1>
+      <div class="swimming-icon">
+        <i class="fas fa-swimmer"></i>
+      </div>
+    </div>
+
+    <div class="success-message" *ngIf="success">
+      <div class="success-content">
+        <i class="fas fa-check-circle"></i>
+        <h2>Demande envoyée !</h2>
+        <p>Votre demande a été soumise avec succès.</p>
+      </div>
+    </div>
+
+    <form [formGroup]="demandeForm" (ngSubmit)="onSubmit()" *ngIf="!success">
+      <!-- Section Informations personnelles -->
+      <div class="form-section">
+        <h2>Informations personnelles</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nom">Nom *</label>
+            <input type="text" id="nom" formControlName="nom"
+                   [ngClass]="{'invalid': submitted && demandeForm.get('nom')?.errors}">
+            <div class="error-message" *ngIf="submitted && demandeForm.get('nom')?.errors">
+              Le nom est requis
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="prenom">Prénom *</label>
+            <input type="text" id="prenom" formControlName="prenom"
+                   [ngClass]="{'invalid': submitted && demandeForm.get('prenom')?.errors}">
+            <div class="error-message" *ngIf="submitted && demandeForm.get('prenom')?.errors">
+              Le prénom est requis
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" formControlName="email"
+                   [ngClass]="{'invalid': submitted && demandeForm.get('email')?.errors}">
+            <div class="error-message" *ngIf="submitted && demandeForm.get('email')?.errors">
+              <div *ngIf="demandeForm.get('email')?.errors?.['required']">L'email est requis</div>
+              <div *ngIf="demandeForm.get('email')?.errors?.['email']">Format d'email invalide</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmEmail">Confirmer l'email *</label>
+            <input type="email" id="confirmEmail" formControlName="confirmEmail"
+                   [ngClass]="{'invalid': submitted && (demandeForm.get('confirmEmail')?.errors || demandeForm.errors?.['emailMismatch'])}">
+            <div class="error-message" *ngIf="submitted && (demandeForm.get('confirmEmail')?.errors || demandeForm.errors?.['emailMismatch'])">
+              <div *ngIf="demandeForm.get('confirmEmail')?.errors?.['required']">La confirmation d'email est requise</div>
+              <div *ngIf="demandeForm.get('confirmEmail')?.errors?.['email']">Format d'email invalide</div>
+              <div *ngIf="demandeForm.errors?.['emailMismatch']">Les emails ne correspondent pas</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="motDePasse">Mot de passe *</label>
+            <div class="password-input-container">
+              <input [type]="showPassword ? 'text' : 'password'" id="motDePasse" formControlName="motDePasse"
+                     [ngClass]="{'invalid': submitted && demandeForm.get('motDePasse')?.errors}">
+              <button type="button" class="toggle-password" (click)="togglePasswordVisibility()">
+                <i class="fas" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+              </button>
+            </div>
+            <div class="error-message" *ngIf="submitted && demandeForm.get('motDePasse')?.errors">
+              <div *ngIf="demandeForm.get('motDePasse')?.errors?.['required']">Le mot de passe est requis</div>
+              <div *ngIf="demandeForm.get('motDePasse')?.errors?.['minlength']">Au moins 8 caractères</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmMotDePasse">Confirmer le mot de passe *</label>
+            <div class="password-input-container">
+              <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmMotDePasse" formControlName="confirmMotDePasse"
+                     [ngClass]="{'invalid': submitted && (demandeForm.get('confirmMotDePasse')?.errors || demandeForm.errors?.['passwordMismatch'])}">
+              <button type="button" class="toggle-password" (click)="toggleConfirmPasswordVisibility()">
+                <i class="fas" [ngClass]="showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+              </button>
+            </div>
+            <div class="error-message" *ngIf="submitted && (demandeForm.get('confirmMotDePasse')?.errors || demandeForm.errors?.['passwordMismatch'])">
+              <div *ngIf="demandeForm.get('confirmMotDePasse')?.errors?.['required']">La confirmation du mot de passe est requise</div>
+              <div *ngIf="demandeForm.errors?.['passwordMismatch']">Les mots de passe ne correspondent pas</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dateNaissance">Date de naissance * <small>(Âge minimum requis: 20 ans)</small></label>
+            <input type="date" id="dateNaissance" formControlName="dateNaissance"
+                   [ngClass]="{'invalid': submitted && demandeForm.get('dateNaissance')?.errors}">
+            <div class="error-message" *ngIf="submitted && demandeForm.get('dateNaissance')?.errors">
+              <div *ngIf="demandeForm.get('dateNaissance')?.errors?.['required']">La date de naissance est requise</div>
+              <div *ngIf="demandeForm.get('dateNaissance')?.errors?.['ageMinimum']">
+                Vous devez avoir au moins 20 ans pour postuler en tant qu'entraîneur
+                (Âge actuel: {{demandeForm.get('dateNaissance')?.errors?.['ageMinimum']?.actualAge}} ans)
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="telephone">Téléphone *</label>
+            <input type="text" id="telephone" formControlName="telephone"
+                   [ngClass]="{'invalid': submitted && demandeForm.get('telephone')?.errors}">
+            <div class="error-message" *ngIf="submitted && demandeForm.get('telephone')?.errors">Le téléphone est requis</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="sexe">Sexe *</label>
+            <select id="sexe" formControlName="sexe"
+                    [ngClass]="{'invalid': submitted && demandeForm.get('sexe')?.errors}">
+              <option value="" disabled selected>Sélectionnez le sexe</option>
+              <option *ngFor="let option of sexeOptions" [value]="option.value">{{option.label}}</option>
+            </select>
+            <div class="error-message" *ngIf="submitted && demandeForm.get('sexe')?.errors">Le sexe est requis</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Expérience -->
+      <div class="form-section">
+        <h2>Expérience professionnelle</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="specialite">Spécialité *</label>
+            <select id="specialite" formControlName="specialite"
+                    [ngClass]="{'invalid': submitted && demandeForm.get('specialite')?.errors}">
+              <option value="" disabled selected>Sélectionnez une spécialité</option>
+              <option *ngFor="let option of specialiteOptions" [value]="option.value">{{option.label}}</option>
+            </select>
+            <div class="error-message" *ngIf="submitted && demandeForm.get('specialite')?.errors">
+              La spécialité est requise
+            </div>
+          </div>
+        </div>
+
+        <!-- Nouveau : Section pour les pièces jointes -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>CV (PDF) *</label>
+            <div class="file-upload-container">
+              <label for="cvInput" class="file-upload-label">
+                <i class="fas fa-file-pdf"></i>
+                <span *ngIf="!cvPreview"> Sélectionner votre CV (PDF)</span>
+                <span *ngIf="cvPreview" class="file-selected">{{cvPreview}}</span>
+              </label>
+              <input id="cvInput" type="file" (change)="onCVSelected($event)" accept=".pdf" hidden>
+            </div>
+            <div class="file-info">
+              <small>Format accepté : PDF uniquement (max 5MB)</small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Certification (PDF) *</label>
+            <div class="file-upload-container">
+              <label for="certificationInput" class="file-upload-label">
+                <i class="fas fa-file-pdf"></i>
+                <span *ngIf="!certificationPreview"> Sélectionner votre certification (PDF)</span>
+                <span *ngIf="certificationPreview" class="file-selected">{{certificationPreview}}</span>
+              </label>
+              <input id="certificationInput" type="file" (change)="onCertificationSelected($event)" accept=".pdf" hidden>
+            </div>
+            <div class="file-info">
+              <small>Format accepté : PDF uniquement (max 5MB)</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Motivation -->
+      <div class="form-section">
+        <h2>Motivation</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="message">Message *</label>
+            <textarea id="message" formControlName="message" rows="4"
+                      [ngClass]="{'invalid': submitted && demandeForm.get('message')?.errors}"></textarea>
+            <div class="error-message" *ngIf="submitted && demandeForm.get('message')?.errors">
+              <div *ngIf="demandeForm.get('message')?.errors?.['required']">Le message est requis</div>
+              <div *ngIf="demandeForm.get('message')?.errors?.['minlength']">Minimum 10 caractères</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+              <label>Photo de profil</label>
+              <div class="image-upload-container">
+                <label for="imageInput" class="image-upload-label">
+                  <img *ngIf="imagePreview" [src]="imagePreview" alt="Aperçu" class="image-preview" />
+                  <span *ngIf="!imagePreview" class="upload-icon">📷</span>
+                  <span class="upload-text" *ngIf="!imagePreview">Ajouter une photo</span>
+                </label>
+                <input id="imageInput" type="file" (change)="onImageSelected($event)" accept="image/*" hidden>
+              </div>
+            </div>
+        </div>
+      </div>
+
+      <!-- Message d'erreur global -->
+      <div class="error-message" *ngIf="errorMessage" style="text-align: center; margin-bottom: 20px;">
+        {{errorMessage}}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="signup-btn" [disabled]="isLoading" (click)="onSubmit()">
+          <i class="fas fa-paper-plane"></i>
+          {{isLoading ? 'Envoi en cours...' : 'Soumettre'}}
+        </button>
+        <button type="button" class="cancel-btn" [routerLink]="['']">
+          <i class="fas fa-times"></i>
+          Annuler
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

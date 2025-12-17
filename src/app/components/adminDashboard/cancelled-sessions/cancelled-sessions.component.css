@@ -1,0 +1,108 @@
+.cancelled-sessions-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+  }
+  
+  h1 {
+    color: #333;
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 2.2em;
+  }
+  
+  .no-sessions {
+    text-align: center;
+    padding: 40px;
+    font-size: 1.2em;
+    color: #666;
+  }
+  
+  .session-card {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+  }
+  
+  .session-card.cancelled {
+    border-left: 5px solid #e74c3c;
+    opacity: 0.8;
+  }
+  
+  .session-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background-color: #f9f9f9;
+    border-bottom: 1px solid #eee;
+  }
+  
+  .session-header h2 {
+    margin: 0;
+    color: #333;
+    font-size: 1.4em;
+  }
+  
+  .cancelled-badge {
+    background-color: #e74c3c;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    font-weight: bold;
+  }
+  
+  .session-details {
+    padding: 20px;
+  }
+  
+  .detail-row {
+    display: flex;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  
+  .detail-label {
+    font-weight: bold;
+    min-width: 120px;
+    color: #555;
+  }
+  
+   /* Boutons */
+   .btn-back {
+    background-color: var(--ftn-light-blue);
+    color: var(--ftn-white);
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+  }
+  
+  .btn-back:hover {
+    background-color: var(--ftn-hover);
+    transform: translateX(-3px);
+  }
+  
+  .back-button svg {
+    margin-right: 5px;
+  }
+  
+  @media (max-width: 768px) {
+    .detail-row {
+      flex-direction: column;
+    }
+    
+    .detail-label {
+      margin-bottom: 5px;
+    }
+    
+    .back-button {
+      padding: 6px 12px;
+      font-size: 0.9em;
+    }
+  }

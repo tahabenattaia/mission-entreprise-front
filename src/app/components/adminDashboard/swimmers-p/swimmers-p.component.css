@@ -1,0 +1,244 @@
+/* Swimmers Management Component CSS - Clean Version */
+/* Simple Color Palette - Red, Yellow, Black */
+:root {
+  /* Main Colors */
+  --red: #dc2626;
+  --red-light: #ef4444;
+  --red-dark: #b91c1c;
+  
+  --yellow: #fbbf24;
+  --yellow-light: #fcd34d;
+  --yellow-dark: #f59e0b;
+  
+  --black: #000000;
+  --black-light: #374151;
+  --black-lighter: #6b7280;
+  
+  --white: #ffffff;
+  --gray: #f3f4f6;
+  --gray-dark: #d1d5db;
+  
+  /* FTN Brand Colors Override */
+  --ftn-blue: var(--red);
+  --ftn-light-blue: var(--red-light);
+  --ftn-white: var(--white);
+  --ftn-hover: var(--red-dark);
+}
+
+.card {
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 30px;
+}
+
+.card-header {
+  background-color: var(--red) !important;
+  color: var(--white) !important;
+  padding: 1.25rem 1.5rem;
+}
+
+.table th {
+  color: var(--white);
+  border-top: none;
+  background-color: var(--red) !important;
+}
+
+.table td, .table th {
+  vertical-align: middle;
+  padding: 1rem;
+}
+
+.btn-danger {
+  background-color: var(--red);
+  border-color: var(--red);
+}
+
+.btn-danger:hover {
+  background-color: var(--red-dark);
+  border-color: var(--red-dark);
+}
+
+.badge-primary {
+  background-color: var(--red-light);
+  color: var(--white);
+  font-size: 0.9rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.form-control {
+  border-radius: 20px;
+  border: 1px solid var(--gray-dark);
+  padding: 0.5rem 1rem;
+}
+
+.form-control:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 0.2rem rgba(220, 38, 38, 0.25);
+}
+
+.modal-header {
+  border-bottom: none;
+  background-color: var(--red) !important;
+  color: var(--white) !important;
+}
+
+.modal-footer {
+  border-top: none;
+}
+
+.btn-back {
+  background-color: var(--red-light);
+  color: var(--white);
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  transition: all 0.3s ease;
+}
+
+.btn-back:hover {
+  background-color: var(--red-dark);
+  color: var(--white);
+  transform: translateX(-3px);
+}
+
+.btn-back i {
+  margin-right: 8px;
+}
+
+/* Button overrides for inline styles */
+.btn[style*="#0077cc"] {
+  background-color: var(--red) !important;
+  border-color: var(--red) !important;
+  color: var(--white) !important;
+}
+
+.btn[style*="#0077cc"]:hover {
+  background-color: var(--red-dark) !important;
+  border-color: var(--red-dark) !important;
+  color: var(--white) !important;
+}
+
+/* Modal header override */
+.modal-header[style*="#0077cc"] {
+  background-color: var(--red) !important;
+  color: var(--white) !important;
+}
+
+/* Input group styling */
+.input-group-text {
+  background-color: var(--red);
+  color: var(--white);
+  border-color: var(--red);
+}
+
+/* Alert styling */
+.alert-danger {
+  background-color: rgba(220, 38, 38, 0.1);
+  color: var(--red-dark);
+  border-color: var(--red-light);
+}
+
+.alert-info {
+  background-color: rgba(59, 130, 246, 0.1);
+  color: var(--black-light);
+  border-color: var(--gray-dark);
+}
+
+/* Spinner styling */
+.spinner-border.text-primary {
+  color: var(--red) !important;
+}
+
+/* Table hover effects */
+.table-hover tbody tr:hover {
+  background-color: rgba(220, 38, 38, 0.05);
+}
+
+/* Secondary button styling */
+.btn-secondary {
+  background-color: var(--black-lighter);
+  border-color: var(--black-lighter);
+  color: var(--white);
+}
+
+.btn-secondary:hover {
+  background-color: var(--black-light);
+  border-color: var(--black-light);
+  color: var(--white);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .table-responsive {
+    border: none;
+  }
+  
+  .table thead {
+    display: none;
+  }
+  
+  .table tr {
+    display: block;
+    margin-bottom: 1rem;
+    border: 1px solid var(--gray-dark);
+    border-radius: 5px;
+  }
+  
+  .table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--gray-dark);
+  }
+  
+  .table td::before {
+    content: attr(data-label);
+    font-weight: bold;
+    margin-right: 1rem;
+    color: var(--black-light);
+  }
+  
+  .table td:last-child {
+    border-bottom: none;
+  }
+}
+
+/* Modal styling */
+.modal {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal.show {
+  opacity: 1;
+  display: block;
+}
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1040;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--black);
+  opacity: 0.5;
+}
+
+.modal-backdrop.show {
+  opacity: 0.5;
+}
+
+/* Additional styling for consistency */
+.container-fluid {
+  background-color: var(--gray);
+  min-height: 100vh;
+}
+
+.text-white {
+  color: var(--white) !important;
+}
+
+.bg-primary {
+  background-color: var(--red) !important;
+}

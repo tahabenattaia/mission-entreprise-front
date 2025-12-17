@@ -1,0 +1,409 @@
+<!-- Conteneur du tableau de bord -->
+<div class="dashboard-container">
+  <div class="d-flex justify-content-between align-items-center">
+    <h1 class="dashboard-title">Tableau de bord Administrateur</h1>
+    <div>
+      <button class="btn btn-sm export-btn me-2" (click)="openLicenceModal()">
+        <i class="fas fa-key me-1"></i> Créer Code Licence
+      </button>
+      <button class="btn btn-sm refresh-btn" (click)="refreshData()">
+        <i class="fas fa-sync-alt me-1"></i> Actualiser
+      </button>
+    </div>
+  </div>
+
+  <!-- Cartes de statistiques -->
+  <div class="row g-4 mt-2">
+    <!-- Nageurs -->
+    <div class="col-md-4 col-lg-2" [routerLink] = "['/admin/swimmers']" >
+      <div class="stats-card p-3">
+        <div class="stats-icon">
+          <i class="fas fa-user-friends"></i>
+        </div>
+        <div class="stats-title">NOMBRE TOTAL DE NAGEURS</div>
+        <div class="stats-value">{{ dashboardStats.totalSwimmers }}</div>
+        <div class="text-success mt-2" style="font-size: 12px;">
+          <i class="fas fa-arrow-up me-1"></i> {{ dashboardStats.swimmersGrowth }}% depuis le mois dernier
+        </div>
+      </div>
+    </div>
+
+    <!-- Entraîneurs -->
+    <div class="col-md-4 col-lg-2" [routerLink] = "['/admin/coaches']">
+      <div class="stats-card p-3">
+        <div class="stats-icon">
+          <i class="fas fa-user-tie"></i>
+        </div>
+        <div class="stats-title">NOMBRE TOTAL D'ENTRAÎNEURS</div>
+        <div class="stats-value">{{ dashboardStats.totalTrainers }}</div>
+        <div class="text-success mt-2" style="font-size: 12px;">
+          <i class="fas fa-arrow-up me-1"></i> {{ dashboardStats.newTrainers }} nouveaux ce mois-ci
+        </div>
+      </div>
+    </div>
+
+    <!-- Bassins -->
+    <div class="col-md-4 col-lg-2" [routerLink] = "['/admin/pools']">
+      <div class="stats-card p-3">
+        <div class="stats-icon">
+          <i class="fas fa-swimming-pool"></i>
+        </div>
+        <div class="stats-title">NOMBRE TOTAL DE BASSINS</div>
+        <div class="stats-value">{{ dashboardStats.totalBassins }}</div>
+        <div class="text-muted mt-2" style="font-size: 12px;">
+          <i class="fas fa-equals me-1"></i> Aucun changement
+        </div>
+      </div>
+    </div>
+
+    <!-- Séances -->
+    <div class="col-md-4 col-lg-2" [routerLink] = "['/admin/sessions']">
+      <div class="stats-card p-3">
+        <div class="stats-icon">
+          <i class="fas fa-calendar-alt"></i>
+        </div>
+        <div class="stats-title">NOMBRE TOTAL DE SÉANCES</div>
+        <div class="stats-value">{{ dashboardStats.totalSessions }}</div>
+        <div class="text-success mt-2" style="font-size: 12px;">
+          <i class="fas fa-arrow-up me-1"></i> {{ dashboardStats.newSessions }} cette semaine
+        </div>
+      </div>
+    </div>
+
+    <!-- Groupes 
+    <div class="col-md-4 col-lg-2" [routerLink] = "['/admin/groups']" >
+      <div class="stats-card p-3">
+        <div class="stats-icon">
+          <i class="fas fa-users"></i>
+        </div>
+        <div class="stats-title">NOMBRE TOTAL DE GROUPES</div>
+        <div class="stats-value">{{ dashboardStats.totalGroups }}</div>
+        <div class="text-success mt-2" style="font-size: 12px;">
+          <i class="fas fa-arrow-up me-1"></i> {{ dashboardStats.newGroups }} nouveaux groupes
+        </div>
+      </div>
+    </div>-->
+
+    <div class="col-md-4 col-lg-2" [routerLink]="['/admin/stats']">
+      <div class="stats-card p-3">
+        <div class="stats-icon">
+          <i class="fas fa-chart-bar"></i>
+        </div>
+        <div class="stats-title">STATISTIQUES AVANCÉES</div>
+        <div class="stats-value">
+          <i class="fas fa-analytics"></i>
+        </div>
+        <div class="text-info mt-2" style="font-size: 12px;">
+          <i class="fas fa-chart-line me-1"></i> Analyses détaillées
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4 col-lg-2" [routerLink]="['/admin/avis']">
+      <div class="stats-card p-3">
+        <div class="stats-icon">
+          <i class="fas fa-comments"></i>
+        </div>
+        <div class="stats-title">Les avis des Visiteurs</div>
+        <div class="stats-value">
+          <i class="fas fa-analytics"></i>
+        </div>
+        <div class="text-info mt-2" style="font-size: 12px;">
+          <i class="fas fa-comment-dots me-1" ></i> Les avis récents
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section Demandes d'entraînement -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="contact-container">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="chart-title mb-0">Demandes d'entraînement récentes</h5>
+          
+          <div class="d-flex">
+            <button class="btn btn-sm history-btn me-2" (click)="showHistory()">
+              <i class="fa-solid fa-clock-rotate-left me-1"></i> Historique
+            </button>
+            <button class="btn btn-sm refresh-btn" (click)="loadDemandes()">
+              <i class="fas fa-sync-alt me-1"></i> Actualiser
+            </button>
+          </div>
+        </div>
+        
+        <div *ngIf="isLoading" class="text-center py-3">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Chargement...</span>
+          </div>
+        </div>
+
+        <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+          {{ errorMessage }}
+        </div>
+
+        <!-- Éléments Demande -->
+        <div class="contact-item" *ngFor="let demande of demandes" (click)="openDemandeDetails(demande)">
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="d-flex">
+              <div class="me-3">
+                <img [src]="getProfileImage(demande)" 
+                     alt="Photo de profil" 
+                     class="rounded-circle"
+                     style="width: 50px; height: 50px; object-fit: cover;"
+                     onerror="this.src='assets/images/default-avatar.png'">
+              </div>
+              <div>
+                <div class="contact-name">{{ demande.prenom }} {{ demande.nom }}</div>
+                <div class="contact-time" *ngIf="demande.dateDemande">
+                  {{ demande.dateDemande | date:'dd/MM/yyyy HH:mm' }}
+                </div>
+              </div>
+            </div>
+            <div>
+              <span class="badge-status"
+                    [ngClass]="{
+                      'badge-new': demande.statut === 'EN_ATTENTE' || !demande.statut,
+                      'badge-accepted': demande.statut === 'ACCEPTEE',
+                      'badge-rejected': demande.statut === 'REFUSEE'
+                    }">
+                {{ demande.statut === 'EN_ATTENTE' || !demande.statut ? 'Nouvelle' : demande.statut === 'ACCEPTEE' ? 'Acceptée' : demande.statut === 'REFUSEE' ? 'Refusée' : demande.statut }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="!isLoading && demandes.length === 0" class="text-center py-3 text-muted">
+          Aucune demande d'entraînement en attente
+        </div>
+      </div>
+    </div>
+  </div>
+  
+</div>
+
+<!-- Template pour la modale de création de code licence -->
+<ng-template #licenceModal>
+  <div class="modal-header">
+    <h5 class="modal-title">
+      <i class="fas fa-key me-2"></i>Créer un code de licence
+    </h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modalService.dismissAll()"></button>
+  </div>
+  <div class="modal-body">
+    <form [formGroup]="licenceForm" (ngSubmit)="createLicenceCode()">
+      <!-- Messages de succès/erreur -->
+      <div *ngIf="licenceSuccessMessage" class="alert alert-success" role="alert">
+        <i class="fas fa-check-circle me-2"></i>{{ licenceSuccessMessage }}
+      </div>
+      
+      <div *ngIf="licenceErrorMessage" class="alert alert-danger" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>{{ licenceErrorMessage }}
+      </div>
+
+      <!-- Champ Code de licence -->
+      <div class="mb-3">
+        <label for="licenceCode" class="form-label">
+          <i class="fas fa-key me-1"></i>Code de licence *
+        </label>
+        <input 
+          type="text" 
+          class="form-control" 
+          id="licenceCode"
+          formControlName="code"
+          placeholder="Entrez le code de licence (6-20 caractères)"
+          [class.is-invalid]="licenceForm.get('code')?.invalid && licenceForm.get('code')?.touched">
+        
+        <div *ngIf="licenceForm.get('code')?.invalid && licenceForm.get('code')?.touched" class="invalid-feedback">
+          <div *ngIf="licenceForm.get('code')?.errors?.['required']">
+            Le code de licence est requis
+          </div>
+          <div *ngIf="licenceForm.get('code')?.errors?.['minlength']">
+            Le code doit contenir au moins 6 caractères
+          </div>
+          <div *ngIf="licenceForm.get('code')?.errors?.['maxlength']">
+            Le code ne peut pas dépasser 20 caractères
+          </div>
+        </div>
+      </div>
+
+      <!-- Champ Email -->
+      <div class="mb-3">
+        <label for="licenceEmail" class="form-label">
+          <i class="fas fa-envelope me-1"></i>Email du destinataire *
+        </label>
+        <input 
+          type="email" 
+          class="form-control" 
+          id="licenceEmail"
+          formControlName="email"
+          placeholder="email@exemple.com"
+          [class.is-invalid]="licenceForm.get('email')?.invalid && licenceForm.get('email')?.touched">
+        
+        <div *ngIf="licenceForm.get('email')?.invalid && licenceForm.get('email')?.touched" class="invalid-feedback">
+          <div *ngIf="licenceForm.get('email')?.errors?.['required']">
+            L'email est requis
+          </div>
+          <div *ngIf="licenceForm.get('email')?.errors?.['email']">
+            Veuillez entrer un email valide
+          </div>
+        </div>
+        <small class="form-text text-muted">
+          <i class="fas fa-info-circle me-1"></i>
+          Le code sera envoyé à cette adresse email. L'email ne sera pas stocké.
+        </small>
+      </div>
+    </form>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="modalService.dismissAll()" [disabled]="isCreatingLicence">
+      <i class="fas fa-times me-1"></i>Annuler
+    </button>
+    <button 
+      type="button" 
+      class="btn btn-success" 
+      (click)="createLicenceCode()"
+      [disabled]="licenceForm.invalid || isCreatingLicence">
+      <span *ngIf="isCreatingLicence" class="spinner-border spinner-border-sm me-2" role="status"></span>
+      <i *ngIf="!isCreatingLicence" class="fas fa-paper-plane me-1"></i>
+      {{ isCreatingLicence ? 'Création en cours...' : 'Créer et Envoyer' }}
+    </button>
+  </div>
+</ng-template>
+
+<!-- Template pour la modale des détails de la demande -->
+<ng-template #demandeDetailsModal>
+  <div class="modal-header">
+    <h5 class="modal-title">Détails de la demande</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modalService.dismissAll()"></button>
+  </div>
+  <div class="modal-body" *ngIf="selectedDemande">
+    <div class="text-center mb-3">
+      <img [src]="getProfileImage(selectedDemande)" 
+           alt="Photo de profil" 
+           class="rounded-circle mb-2"
+           style="width: 100px; height: 100px; object-fit: cover;"
+           onerror="this.src='assets/images/default-avatar.png'">
+      <h4>{{ selectedDemande.prenom }} {{ selectedDemande.nom }}</h4>
+    </div>
+    
+    <div class="demande-details">
+      <div class="row">
+        <div class="col-md-6">
+          <p><strong>Spécialité:</strong> {{ selectedDemande.specialite }}</p>
+          <p><strong>Club:</strong> {{ selectedDemande.club }}</p>
+          <p><strong>Date de demande:</strong> {{ selectedDemande.dateDemande | date:'dd/MM/yyyy HH:mm' }}</p>
+          <p><strong>Date de naissance:</strong> {{ selectedDemande.dateNaissance | date:'dd/MM/yyyy' }}</p>
+          <p><strong>Sexe:</strong> {{ selectedDemande.sexe }}</p>
+          <p><strong>Téléphone:</strong> {{ selectedDemande.telephone }}</p>
+          <p><strong>Email:</strong> {{ selectedDemande.email }}</p>
+        </div>
+        <div class="col-md-6">
+          <!-- Section Documents -->
+          <div class="documents-section">
+            <h6><strong>Documents joints:</strong></h6>
+            
+            <!-- CV -->
+            <div class="document-item mb-2">
+              <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                  <i class="fas fa-file-pdf text-danger me-2"></i>
+                  <span>CV</span>
+                </div>
+                <div>
+                  <button 
+                    *ngIf="hasFile(selectedDemande.cv)" 
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="downloadCV(selectedDemande)">
+                    <i class="fas fa-download me-1"></i> Télécharger
+                  </button>
+                  <span *ngIf="!hasFile(selectedDemande.cv)" class="text-muted small">
+                    Non disponible
+                  </span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Certification -->
+            <div class="document-item mb-2">
+              <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                  <i class="fas fa-certificate text-warning me-2"></i>
+                  <span>Certification</span>
+                </div>
+                <div>
+                  <button 
+                    *ngIf="hasFile(selectedDemande.certification)" 
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="downloadCertification(selectedDemande)">
+                    <i class="fas fa-download me-1"></i> Télécharger
+                  </button>
+                  <span *ngIf="!hasFile(selectedDemande.certification) && selectedDemande.certification" 
+                        class="text-info small">
+                    Texte: {{ selectedDemande.certification }}
+                  </span>
+                  <span *ngIf="!selectedDemande.certification" class="text-muted small">
+                    Non disponible
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mt-3">
+        <p><strong>Message:</strong></p>
+        <div class="message-box p-3 bg-light rounded">
+          {{ selectedDemande.message }}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer" *ngIf="selectedDemande && selectedDemande.statut === 'EN_ATTENTE'">
+    <button type="button" class="btn btn-success" (click)="accepterDemande(selectedDemande)">
+      <i class="fas fa-check me-1"></i> Accepter
+    </button>
+    <button type="button" class="btn btn-danger" (click)="refuserDemande(selectedDemande)">
+      <i class="fas fa-times me-1"></i> Refuser
+    </button>
+    <button type="button" class="btn btn-secondary" (click)="supprimerDemande(selectedDemande)">
+      <i class="fas fa-trash me-1"></i> Supprimer
+    </button>
+  </div>
+</ng-template>
+
+<!-- Template pour la modale de l'historique -->
+<ng-template #historyModal>
+  <div class="modal-header">
+    <h5 class="modal-title">Historique des demandes</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modalService.dismissAll()"></button>
+  </div>
+  <div class="modal-body">
+    <div class="history-list">
+      <div class="history-item" *ngFor="let demande of historiqueDemandes">
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center">
+            <img [src]="getProfileImage(demande)" 
+                 alt="Photo de profil" 
+                 class="rounded-circle me-3"
+                 style="width: 40px; height: 40px; object-fit: cover;"
+                 onerror="this.src='assets/images/default-avatar.png'">
+            <div>
+              <div class="history-name">{{ demande.prenom }} {{ demande.nom }}</div>
+              <div class="history-date">{{ demande.dateDemande | date:'dd/MM/yyyy HH:mm' }}</div>
+            </div>
+          </div>
+          
+          <span class="badge-status"
+                [ngClass]="{
+                  'badge-accepted': demande.statut?.trim()?.toUpperCase() === 'ACCEPTEE',
+                  'badge-rejected': demande.statut?.trim()?.toUpperCase() === 'REFUSEE'
+                }"  style="color: black" >
+            {{ demande.statut?.trim()?.toUpperCase() === 'ACCEPTEE' ? 'Acceptée' : demande.statut?.trim()?.toUpperCase() === 'REFUSEE' ? 'Refusée' : demande.statut }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

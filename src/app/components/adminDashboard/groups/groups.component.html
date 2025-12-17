@@ -1,0 +1,317 @@
+
+<div class="container-fluid mt-4 animate__animated animate__fadeIn">
+  <!-- Bouton Retour -->
+  <div class="mb-3">
+    <button class="btn btn-back" (click)="goBack()">
+      <i class="fas fa-arrow-left"></i> Retour
+    </button>
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ error }}
+    <button type="button" class="close" (click)="error = ''" aria-label="Close">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+
+  <!-- Indicateur de chargement -->
+  <div *ngIf="loading" class="text-center mb-3">
+    <div class="spinner-border" role="status">
+      <span class="sr-only">Chargement...</span>
+    </div>
+  </div>
+
+  <div class="card shadow-lg">
+    <div class="card-header" style="background-color: var(--ftn-blue); color: var(--ftn-white);">
+      <div class="d-flex justify-content-between align-items-center">
+        <h2 class="mb-0">Gestion des Groupes</h2>
+        <button class="btn btn-light" (click)="openAddModal()" [disabled]="loading">
+         <!-- <i class="fas fa-plus"></i> Ajouter un Groupe-->
+        </button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead style="background-color: var(--ftn-blue); color: var(--ftn-white);">
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Nom</th>
+              <th scope="col">Club</th>
+              <th scope="col">Niveau</th>
+              <th scope="col">Nageurs</th>
+              <th scope="col">Capacité</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let groupe of groupesFiltres; let i = index" class="animate__animated animate__fadeInUp" [style.animation-delay]="i*0.05 + 's'">
+              <th scope="row">{{ i + 1 }}</th>
+              <td>{{ groupe.nom }}</td>
+              <td>{{ groupe.club }}</td>
+              <td>
+                <span class="badge" [ngClass]="{
+                   'badge-secondary': groupe.niveau === 'ECOLE',
+                   'badge-primary': groupe.niveau === 'MINIME',
+                  'badge-info': groupe.niveau === 'CADET',
+                  'badge-success': groupe.niveau === 'JUNIOR',
+                  'badge-dark': groupe.niveau === 'SENIOR'
+}">
+              
+                  {{ groupe.niveau }}
+                </span>
+              </td>
+              <td>{{ getNageursCount(groupe.id) }}</td>
+              <td>
+                <div class="progress" style="height: 20px;">
+                  <div class="progress-bar" role="progressbar" 
+                       [style.width]="(getNageursCount(groupe.id) / groupe.capaciteMax * 100) + '%'"
+                       [style.background-color]="!isGroupeFull(groupe) ? 'var(--ftn-light-blue)' : '#dc3545'"
+                       [attr.aria-valuenow]="getNageursCount(groupe.id)" 
+                       aria-valuemin="0" 
+                       [attr.aria-valuemax]="groupe.capaciteMax">
+                    {{ getCapaciteText(groupe) }}
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="btn-group" role="group">
+                  <button class="btn btn-sm" style="background-color: var(--ftn-light-blue); color: white;" 
+                          (click)="openNageurModal(groupe)" [disabled]="loading"
+                          title="Gérer les nageurs">
+                    <i class="fas fa-users"></i>
+                  </button>
+                  <button class="btn btn-sm btn-edit" (click)="openEditModal(groupe)" [disabled]="loading"
+                          title="Modifier le groupe">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="btn btn-sm btn-delete" (click)="openDeleteModal(groupe.id)" [disabled]="loading"
+                          title="Supprimer le groupe">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="groupesFiltres.length === 0 && !loading">
+              <td colspan="7" class="text-center">Aucun groupe trouvé</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mt-3">
+        <div class="form-group">
+          <input type="text" class="form-control" placeholder="Rechercher un groupe..." 
+                 [(ngModel)]="searchTerm" (input)="filtrerGroupes()" [disabled]="loading">
+        </div>
+        <div>
+          <span class="badge badge-pill" style="background-color: var(--ftn-light-blue); color: white;">
+            {{ groupesFiltres.length }} groupe(s)
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section nageurs non affectés -->
+  <div class="card shadow-lg mt-4">
+    <div class="card-header" style="background-color: var(--ftn-blue); color: var(--ftn-white);">
+      <h4 class="mb-0">Nageurs non affectés ({{ nageursNonAffectes.length }})</h4>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead style="background-color: var(--ftn-blue); color: var(--ftn-white);">
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Nom</th>
+              <th scope="col">Prénom</th>
+              <th scope="col">Email</th>
+              <th scope="col">Club</th>
+              <th scope="col">Niveau</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let nageur of nageursNonAffectes; let i = index" class="animate__animated animate__fadeInUp" [style.animation-delay]="i*0.05 + 's'">
+              <th scope="row">{{ i + 1 }}</th>
+              <td>{{ nageur.nom }}</td>
+              <td>{{ nageur.prenom }}</td>
+              <td>{{ nageur.email }}</td>
+              <td>{{ nageur.club || 'N/A' }}</td>
+              <td>
+               <!-- Replace the badge span in both locations (around lines 58-59 and in the nageurs section) -->
+<span class="badge" [ngClass]="{
+'badge-primary': groupe.niveau === 'DEBUTANT',
+'badge-info': groupe.niveau === 'INTERMEDIAIRE',
+'badge-success': groupe.niveau === 'AVANCE'
+}">
+{{ groupe.niveau }}
+</span>
+              </td>
+            </tr>
+            <tr *ngIf="nageursNonAffectes.length === 0">
+              <td colspan="6" class="text-center">Aucun nageur non affecté</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ajout/Modification du Groupe -->
+<div class="modal" [class.show]="showFormModal" [style.display]="showFormModal ? 'block' : 'none'" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header" style="background-color: var(--ftn-blue); color: var(--ftn-white);">
+        <h5 class="modal-title">{{ isEditing ? 'Modifier' : 'Ajouter' }} un Groupe</h5>
+      </div>
+      <div class="modal-body">
+        <form #groupeForm="ngForm" (ngSubmit)="submitForm()">
+          <div class="form-group">
+            <label>Nom du Groupe</label>
+            <input type="text" class="form-control" [(ngModel)]="currentGroupe.nom" name="nom" required [disabled]="loading">
+          </div>
+
+          <div class="form-group">
+            <label>Club</label>
+            <input type="text" class="form-control" [(ngModel)]="currentGroupe.club" name="club" required [disabled]="loading">
+          </div>
+          
+          <div class="form-group">
+            <label>Niveau</label>
+            <select class="form-control" [(ngModel)]="currentGroupe.niveau" name="niveau" required [disabled]="loading">
+              <option *ngFor="let niveau of niveaux" [value]="niveau">{{ niveau }}</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label>Capacité Maximale</label>
+<input type="number" class="form-control" [(ngModel)]="currentGroupe.capaciteMax" name="capaciteMax" required min="1" [disabled]="loading">
+          </div>
+          
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeFormModal()" [disabled]="loading">Annuler</button>
+            <button type="submit" class="btn btn-save" [disabled]="!groupeForm.valid || loading">
+              <span *ngIf="loading" class="spinner-border spinner-border-sm mr-2" role="status"></span>
+              {{ isEditing ? 'Mettre à jour' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Suppression -->
+<div class="modal" [class.show]="showDeleteModal" [style.display]="showDeleteModal ? 'block' : 'none'" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header" style="background-color: var(--ftn-light-blue); color: white;">
+        <h5 class="modal-title">Confirmation de suppression</h5>
+      </div>
+      <div class="modal-body">
+        <p>Êtes-vous sûr de vouloir supprimer ce groupe ? Cette action est irréversible.</p>
+        <p class="text-warning"><strong>Note:</strong> Les nageurs de ce groupe seront déplacés vers la liste des nageurs non affectés.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeDeleteModal()" [disabled]="loading">Annuler</button>
+        <button type="button" class="btn btn-delete" (click)="confirmDelete()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm mr-2" role="status"></span>
+          Confirmer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Gestion des Nageurs -->
+<div class="modal" [class.show]="showNageurModal" [style.display]="showNageurModal ? 'block' : 'none'" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header" style="background-color: var(--ftn-blue); color: var(--ftn-white);">
+        <h5 class="modal-title">Gestion des Nageurs - {{ groupeForNageur?.nom }}</h5>
+        <button type="button" class="close" (click)="closeNageurModal()" aria-label="Close">
+          <span aria-hidden="true" style="color: var(--ftn-white);">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- Ajouter un nageur -->
+        <div class="card mb-4">
+          <div class="card-header bg-light">
+            <h6 class="mb-0">Ajouter un nageur au groupe</h6>
+          </div>
+          <div class="card-body">
+            <form #addNageurForm="ngForm" (ngSubmit)="ajouterNageurAuGroupe()">
+              <div class="form-group">
+                <label>Sélectionner un nageur de niveau {{ groupeForNageur?.niveau }}</label>
+                <select class="form-control" [(ngModel)]="selectedNageur" name="selectedNageur" required [disabled]="loading">
+                  <option [ngValue]="null">-- Sélectionner un nageur --</option>
+                  <option *ngFor="let nageur of getDisponibleNageurs()" [ngValue]="nageur">
+                    {{ nageur.prenom }} {{ nageur.nom }} ({{ nageur.email }})
+                  </option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-sm btn-save" [disabled]="!selectedNageur || loading">
+                <span *ngIf="loading" class="spinner-border spinner-border-sm mr-2" role="status"></span>
+                <i class="fas fa-plus"></i> Ajouter au groupe
+              </button>
+            </form>
+          </div>
+        </div>
+        
+        <!-- Liste des nageurs du groupe -->
+        <div class="card">
+          <div class="card-header bg-light">
+              <h6 class="mb-0">Nageurs dans ce groupe ({{ getNageursCount(groupeForNageur?.id || 0) }}/{{ groupeForNageur?.capaciteMax || 0 }})</h6>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Nom</th>
+                    <th scope="col">Prénom</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Club</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let nageur of getNageursForGroupe(groupeForNageur?.id || 0); let i = index">
+                    <th scope="row">{{ i + 1 }}</th>
+                    <td>{{ nageur.nom }}</td>
+                    <td>{{ nageur.prenom }}</td>
+                    <td>{{ nageur.email }}</td>
+                    <td>{{ nageur.club || 'N/A' }}</td>
+                    <td>
+                      <button class="btn btn-sm btn-delete" 
+                              (click)="retirerNageurDuGroupe(groupeForNageur, nageur)"
+                              [disabled]="loading"
+                              title="Retirer du groupe">
+                        <i class="fas fa-user-minus"></i> Retirer
+                      </button>
+                    </td>
+                  </tr>
+                  <tr *ngIf="getNageursCount(groupeForNageur?.id || 0) === 0">
+                    <td colspan="6" class="text-center">Aucun nageur dans ce groupe</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeNageurModal()" [disabled]="loading">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Backdrop -->
+<div class="modal-backdrop fade" 
+     [class.show]="showFormModal || showDeleteModal || showNageurModal" 
+     [style.display]="(showFormModal || showDeleteModal || showNageurModal) ? 'block' : 'none'"></div>

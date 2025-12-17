@@ -1,0 +1,180 @@
+<!-- coach-p.component.html -->
+<div class="container-fluid mt-4 animate__animated animate__fadeIn">
+  <!-- Retour -->
+  <div class="mb-3">
+    <button class="btn btn-back" (click)="goBack()">
+      <i class="fas fa-arrow-left"></i> Retour
+    </button>
+  </div>
+
+  <!-- Card principale -->
+  <div class="card shadow-lg">
+    <div class="card-header bg-ftn-blue text-ftn-white d-flex justify-content-between align-items-center">
+      <h2 class="mb-0">Gestion des Entraîneurs</h2>
+      <button class="btn btn-light" (click)="openAddModal()">
+        <i class="fas fa-plus"></i> Ajouter un Entraîneur
+      </button>
+    </div>
+
+    <div class="card-body">
+      <!-- Barre de recherche -->
+      <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
+        <input type="text" class="form-control w-50 me-2" placeholder="Rechercher un entraîneur..."
+               [(ngModel)]="searchTerm" (input)="filtrerEntraineurs()">
+        <span class="badge bg-ftn-light-blue text-white">
+          {{ entraineursFiltres.length }} entraîneur(s)
+        </span>
+      </div>
+
+      <!-- Tableau -->
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead class="bg-ftn-blue text-ftn-white">
+            <tr>
+              <th>#</th><th>Nom</th><th>Prénom</th><th>Email</th>
+              <th>Téléphone</th><th>Spécialité</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let e of entraineursFiltres; let i = index"
+                class="animate__animated animate__fadeInUp" [style.animationDelay]="i*0.05+'s'">
+              <th scope="row">{{ i+1 }}</th>
+              <td>{{ e.nom }}</td><td>{{ e.prenom }}</td>
+              <td>{{ e.email }}</td><td>{{ e.telephone }}</td>
+              <td>{{ e.specialite }}</td>
+              <td>
+                <div class="btn-group">
+                  <button class="btn btn-sm btn-edit" (click)="openEditModal(e)">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="btn btn-sm btn-delete" (click)="openDeleteModal(e.id!)">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Add/Edit -->
+<div class="modal fade" [class.show]="showFormModal" [style.display]="showFormModal?'block':'none'">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-ftn-blue text-ftn-white">
+        <h5 class="modal-title">{{ isEditing ? 'Modifier' : 'Ajouter' }} un Entraîneur</h5>
+      </div>
+      <div class="modal-body">
+        <form #f="ngForm" (ngSubmit)="submitForm()" novalidate>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label>Nom</label>
+              <input type="text" class="form-control" name="nom" [(ngModel)]="currentEntraineur.nom" required minlength="2" #nom="ngModel">
+              <div *ngIf="nom.invalid && nom.touched" class="text-danger">
+                Le nom est requis (2 caractères min).
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label>Prénom</label>
+              <input type="text" class="form-control" name="prenom" [(ngModel)]="currentEntraineur.prenom" required minlength="2" #prenom="ngModel">
+              <div *ngIf="prenom.invalid && prenom.touched" class="text-danger">
+                Le prénom est requis (2 caractères min).
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label>Email</label>
+              <input type="email" class="form-control" name="email" [(ngModel)]="currentEntraineur.email" required email #email="ngModel">
+              <div *ngIf="email.invalid && (email.touched || f.submitted)" class="text-danger">
+  Email invalide.
+</div>
+
+            </div>
+            <div class="col-md-6 mb-3">
+              <label>Téléphone</label>
+              <input type="tel" class="form-control" name="telephone" [(ngModel)]="currentEntraineur.telephone" required pattern="^[0-9]{8}$" #telephone="ngModel">
+              <div *ngIf="telephone.invalid && telephone.touched" class="text-danger">
+                Numéro invalide (8 chiffres).
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label>Spécialité</label>
+              <select class="form-control" name="specialite" [(ngModel)]="currentEntraineur.specialite" required #specialite="ngModel">
+                <option value="">Sélectionnez</option>
+                <option *ngFor="let s of specialiteOptions" [value]="s.value">{{ s.label }}</option>
+              </select>
+              <div *ngIf="specialite.invalid && specialite.touched" class="text-danger">
+                Spécialité requise.
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label>Date de naissance</label>
+              <input type="date" class="form-control" name="dateNaissance" [(ngModel)]="currentEntraineur.dateNaissance" required [max]="today" #dn="ngModel">
+              <div *ngIf="dn.invalid && dn.touched" class="text-danger">
+                Date requise et ≤ aujourd’hui.
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label>Certification (PDF)</label>
+              <input type="file" class="form-control" accept=".pdf" (change)="onCertificationFileSelected($event)">
+              <small class="form-text text-muted">Max 5 MB, format PDF.</small>
+              <div *ngIf="selectedCertificationFile" class="alert alert-success d-flex justify-content-between align-items-center mt-2">
+                <div><i class="fas fa-file-pdf text-success"></i>
+                  <strong>{{ selectedCertificationFile.name }}</strong>
+                  <small class="d-block">{{ (selectedCertificationFile.size/1024/1024).toFixed(2) }} MB</small>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="clearSelectedFile()">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label>Mot de passe</label>
+              <input type="password" class="form-control" name="motDePasse" [(ngModel)]="currentEntraineur.motDePasse" [required]="!isEditing" minlength="6" #mdp="ngModel">
+              <div *ngIf="mdp.invalid && mdp.touched" class="text-danger">
+                Mot de passe requis (6 caractères min).
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeFormModal()">Annuler</button>
+            <button type="submit" class="btn btn-save" [disabled]="f.invalid">
+              {{ isEditing ? 'Mettre à jour' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal suppression -->
+<div class="modal fade" [class.show]="showDeleteModal" [style.display]="showDeleteModal?'block':'none'">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Confirmation de suppression</h5></div>
+      <div class="modal-body">Êtes-vous sûr ? Action irréversible.</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeDeleteModal()">Annuler</button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">Confirmer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Backdrop -->
+<div class="modal-backdrop fade" [class.show]="showFormModal||showDeleteModal"
+     [style.display]="(showFormModal||showDeleteModal)?'block':'none'"
+     (click)="closeAllModals()"></div>

@@ -1,0 +1,574 @@
+<!-- Main Content -->
+<div class="main-content">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p class="mt-3">Chargement...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="dashboard-container">
+    <div class="alert alert-danger">
+      {{ errorMessage }}
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!loading && !error" class="dashboard-container">
+    <div class="row g-4">
+      <!-- Sidebar Navigation -->
+      <div class="col-lg-3">
+        <div class="nav-card">
+          <div class="nav-card-header">
+            <h5>Navigation</h5>
+          </div>
+          <div class="list-group list-group-flush">
+            <button 
+              class="list-group-item nav-item"
+              [class.active]="activeTab === 'profile'"
+              (click)="setActiveTab('profile')">
+              <i class="fas fa-user"></i> Mon Profil
+            </button>
+            <button 
+              class="list-group-item nav-item"
+              [class.active]="activeTab === 'medical'"
+              (click)="setActiveTab('medical')">
+              <i class="fas fa-heartbeat"></i> Dossier Médical
+              <span *ngIf="!hasDossierMedical" class="badge badge-danger ms-2">!</span>
+            </button>
+            <button 
+              class="list-group-item nav-item"
+              [class.active]="activeTab === 'planning'"
+              (click)="setActiveTab('planning')">
+              <i class="fas fa-briefcase"></i> Planning
+            </button>
+            <button 
+              class="list-group-item nav-item"
+              [class.active]="activeTab === 'attendance'"
+              (click)="setActiveTab('attendance')">
+              <i class="fas fa-chart-bar"></i> Mes Présences
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content Area -->
+      <div class="col-lg-9">
+        <!-- Success/Error Messages -->
+        <div *ngIf="successMessage" class="alert alert-success">
+          {{ successMessage }}
+        </div>
+        
+        <div *ngIf="errorMessage" class="alert alert-danger">
+          {{ errorMessage }}
+        </div>
+
+        <!-- Profile Tab -->
+        <div *ngIf="activeTab === 'profile'" class="content-card">
+          <div class="content-card-header d-flex justify-content-between align-items-center">
+            <h4>Mon Profil</h4>
+            <button 
+              class="btn btn-light btn-sm"
+              (click)="toggleEditProfile()"
+              [disabled]="loading">
+              <i class="fas" [class.fa-edit]="!isEditingProfile" [class.fa-times]="isEditingProfile"></i>
+              {{ isEditingProfile ? 'Annuler' : 'Modifier' }}
+            </button>
+          </div>
+          <div class="content-card-body">
+            <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Nom</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    formControlName="nom"
+                    [readonly]="!isEditingProfile">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Prénom</label>
+                  <input 
+                    type="text" 
+                    class="form-control" 
+                    formControlName="prenom"
+                    [readonly]="!isEditingProfile">
+                </div>
+              </div>
+              
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Email</label>
+                  <input 
+                    type="email" 
+                    class="form-control" 
+                    formControlName="email"
+                    [readonly]="!isEditingProfile">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Téléphone</label>
+                  <input 
+                    type="tel" 
+                    class="form-control" 
+                    formControlName="telephone"
+                    [readonly]="!isEditingProfile">
+                </div>
+              </div>
+              
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Date de Naissance</label>
+                  <input 
+                    type="date" 
+                    class="form-control" 
+                    formControlName="dateNaissance"
+                    [readonly]="!isEditingProfile">
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Niveau</label>
+                  <select 
+                    class="form-control" 
+                    formControlName="niveau"
+                    [disabled]="!isEditingProfile">
+                    <option value="">Sélectionnez votre niveau</option>
+                    <option *ngFor="let niveau of niveauOptions" [value]="niveau">{{ niveau }}</option>
+                  </select>
+                </div>
+              
+              </div>
+              
+              <div *ngIf="isEditingProfile" class="d-flex gap-2">
+                <button 
+                  type="submit" 
+                  class="btn btn-success"
+                  [disabled]="!profileForm.valid || loading">
+                  <i class="fas fa-save me-1"></i> Sauvegarder
+                </button>
+                <button 
+                  type="button" 
+                  class="btn btn-secondary"
+                  (click)="toggleEditProfile()">
+                  <i class="fas fa-times me-1"></i> Annuler
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Medical Tab -->
+        <div *ngIf="activeTab === 'medical'" class="content-card">
+          <div class="content-card-header d-flex justify-content-between align-items-center">
+            <h4>
+              <i class="fas fa-heartbeat me-2"></i>
+              {{ hasDossierMedical ? 'Mon Dossier Médical' : 'Créer mon Dossier Médical' }}
+            </h4>
+            <div class="d-flex gap-2 align-items-center">
+              <!-- Certificat Status -->
+              <span *ngIf="hasDossierMedical" 
+                    class="badge me-2"
+                    [ngClass]="getCertificatStatus().class">
+                <i [class]="getCertificatStatus().icon + ' me-1'"></i>
+                {{ getCertificatStatus().text }}
+              </span>
+              
+              <button 
+                *ngIf="hasDossierMedical"
+                class="btn btn-light btn-sm"
+                (click)="toggleEditDossierMedical()"
+                [disabled]="dossierMedicalLoading">
+                <i class="fas" [class.fa-edit]="!isEditingDossierMedical" [class.fa-times]="isEditingDossierMedical"></i>
+                {{ isEditingDossierMedical ? 'Annuler' : 'Modifier' }}
+              </button>
+            </div>
+          </div>
+          
+          <div class="content-card-body">
+            <!-- Loading State -->
+            <div *ngIf="dossierMedicalLoading" class="text-center py-4">
+              <div class="spinner-border spinner-border-sm" role="status">
+                <span class="visually-hidden">Chargement...</span>
+              </div>
+              <p class="mt-2 mb-0">Chargement du dossier médical...</p>
+            </div>
+
+            <!-- IMC Display (if medical record exists) -->
+            <div *ngIf="!dossierMedicalLoading && hasDossierMedical && dossierMedical?.poids && dossierMedical?.taille" class="alert alert-info mb-4">
+              <div class="row align-items-center">
+                <div class="col-md-6">
+                  <strong><i class="fas fa-calculator me-2"></i>Indice de Masse Corporelle (IMC)</strong>
+                </div>
+                <div class="col-md-6 text-end">
+                  <span class="badge badge-lg" [ngClass]="getIMCInterpretation().color">
+                    {{ calculateIMC() }} - {{ getIMCInterpretation().category }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- No Medical Record - Create Form -->
+            <div *ngIf="!dossierMedicalLoading && !hasDossierMedical">
+              <div class="alert alert-info mb-4">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>Dossier médical requis :</strong> 
+                Veuillez remplir votre dossier médical pour pouvoir participer aux entraînements et compétitions.
+              </div>
+              
+              <form [formGroup]="dossierMedicalForm" (ngSubmit)="saveDossierMedical()">
+                <!-- Basic Info -->
+                <div class="row">
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label">Groupe Sanguin *</label>
+                    <select class="form-control" formControlName="groupeSanguin">
+                      <option value="">Sélectionnez votre groupe sanguin</option>
+                      <option *ngFor="let groupe of groupesSanguins" [value]="groupe">{{ groupe }}</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label">Poids (kg) *</label>
+                    <input 
+                      type="number" 
+                      class="form-control" 
+                      formControlName="poids"
+                      placeholder="Ex: 70"
+                      min="20"
+                      max="200"
+                      step="0.1">
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label">Taille (cm) *</label>
+                    <input 
+                      type="number" 
+                      class="form-control" 
+                      formControlName="taille"
+                      placeholder="Ex: 175"
+                      min="100"
+                      max="250">
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Contact d'Urgence *</label>
+                    <input 
+                      type="tel" 
+                      class="form-control" 
+                      formControlName="contactUrgence"
+                      placeholder="Numéro de téléphone d'urgence">
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <!-- Empty column for spacing -->
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Date du Dernier Certificat Médical *</label>
+                    <input 
+                      type="date" 
+                      class="form-control" 
+                      formControlName="dateDernierCertificat">
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Validité du Certificat *</label>
+                    <input 
+                      type="date" 
+                      class="form-control" 
+                      formControlName="validiteCertificat">
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Antécédents Médicaux</label>
+                  <textarea 
+                    class="form-control" 
+                    rows="3" 
+                    formControlName="antecedents"
+                    placeholder="Décrivez vos antécédents médicaux (optionnel)"></textarea>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Allergies</label>
+                  <textarea 
+                    class="form-control" 
+                    rows="2" 
+                    formControlName="allergies"
+                    placeholder="Listez vos allergies connues (optionnel)"></textarea>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Médicaments</label>
+                  <textarea 
+                    class="form-control" 
+                    rows="2" 
+                    formControlName="medicaments"
+                    placeholder="Médicaments pris régulièrement (optionnel)"></textarea>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Inaptitudes</label>
+                  <textarea 
+                    class="form-control" 
+                    rows="2" 
+                    formControlName="inaptitudes"
+                    placeholder="Inaptitudes ou restrictions médicales (optionnel)"></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                  <button 
+                    type="submit" 
+                    class="btn btn-success"
+                    [disabled]="!dossierMedicalForm.valid || dossierMedicalLoading">
+                    <i class="fas fa-save me-1"></i> Créer le Dossier Médical
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Existing Medical Record - View/Edit -->
+            <div *ngIf="!dossierMedicalLoading && hasDossierMedical">
+              <form [formGroup]="dossierMedicalForm" (ngSubmit)="saveDossierMedical()">
+                <!-- Basic Info -->
+                <div class="row">
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label">Groupe Sanguin *</label>
+                    <select class="form-control" formControlName="groupeSanguin" [disabled]="!isEditingDossierMedical">
+                      <option value="">Sélectionnez votre groupe sanguin</option>
+                      <option *ngFor="let groupe of groupesSanguins" [value]="groupe">{{ groupe }}</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label">Poids (kg) *</label>
+                    <input 
+                      type="number" 
+                      class="form-control" 
+                      formControlName="poids"
+                      [readonly]="!isEditingDossierMedical"
+                      placeholder="Ex: 70"
+                      min="20"
+                      max="200"
+                      step="0.1">
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <label class="form-label">Taille (cm) *</label>
+                    <input 
+                      type="number" 
+                      class="form-control" 
+                      formControlName="taille"
+                      [readonly]="!isEditingDossierMedical"
+                      placeholder="Ex: 175"
+                      min="100"
+                      max="250">
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Contact d'Urgence *</label>
+                    <input 
+                      type="tel" 
+                      class="form-control" 
+                      formControlName="contactUrgence"
+                      [readonly]="!isEditingDossierMedical"
+                      placeholder="Numéro de téléphone d'urgence">
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <!-- Empty column for spacing -->
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Date du Dernier Certificat Médical *</label>
+                    <input 
+                      type="date" 
+                      class="form-control" 
+                      formControlName="dateDernierCertificat"
+                      [readonly]="!isEditingDossierMedical">
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Validité du Certificat *</label>
+                    <input 
+                      type="date" 
+                      class="form-control" 
+                      formControlName="validiteCertificat"
+                      [readonly]="!isEditingDossierMedical">
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Antécédents Médicaux</label>
+                  <textarea 
+                    class="form-control" 
+                    rows="3" 
+                    formControlName="antecedents"
+                    [readonly]="!isEditingDossierMedical"
+                    placeholder="Décrivez vos antécédents médicaux (optionnel)"></textarea>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Allergies</label>
+                  <textarea 
+                    class="form-control" 
+                    rows="2" 
+                    formControlName="allergies"
+                    [readonly]="!isEditingDossierMedical"
+                    placeholder="Listez vos allergies connues (optionnel)"></textarea>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Médicaments</label>
+                  <textarea 
+                    class="form-control" 
+                    rows="2" 
+                    formControlName="medicaments"
+                    [readonly]="!isEditingDossierMedical"
+                    placeholder="Médicaments pris régulièrement (optionnel)"></textarea>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Inaptitudes</label>
+                  <textarea 
+                    class="form-control" 
+                    rows="2" 
+                    formControlName="inaptitudes"
+                    [readonly]="!isEditingDossierMedical"
+                    placeholder="Inaptitudes ou restrictions médicales (optionnel)"></textarea>
+                </div>
+
+                <div *ngIf="isEditingDossierMedical" class="d-flex gap-2">
+                  <button 
+                    type="submit" 
+                    class="btn btn-success"
+                    [disabled]="!dossierMedicalForm.valid || dossierMedicalLoading">
+                    <i class="fas fa-save me-1"></i> Sauvegarder
+                  </button>
+                  <button 
+                    type="button" 
+                    class="btn btn-secondary"
+                    (click)="toggleEditDossierMedical()">
+                    <i class="fas fa-times me-1"></i> Annuler
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Planning Tab -->
+        <div *ngIf="activeTab === 'planning'" class="content-card">
+          <div class="content-card-body">
+            <div class="placeholder-content">
+              <i class="fas fa-calendar-alt fa-3x"></i>
+              <app-planning></app-planning>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance Tab -->
+        <div *ngIf="activeTab === 'attendance'" class="content-card">
+          <div class="content-card-header">
+            <h4>Mes Présences</h4>
+          </div>
+          <div class="content-card-body">
+            <!-- Loading State -->
+            <div *ngIf="attendanceLoading" class="text-center py-4">
+              <div class="spinner-border" role="status">
+                <span class="visually-hidden">Chargement...</span>
+              </div>
+              <p class="mt-3">Chargement de vos présences...</p>
+            </div>
+
+            <!-- Error State -->
+            <div *ngIf="attendanceError" class="alert alert-danger">
+              <i class="fas fa-exclamation-triangle me-2"></i>
+              {{ attendanceError }}
+              <button class="btn btn-sm btn-outline-danger ms-2" (click)="loadNageurAttendances()">
+                <i class="fas fa-redo me-1"></i> Réessayer
+              </button>
+            </div>
+
+            <!-- Attendance Content -->
+            <div *ngIf="!attendanceLoading && !attendanceError">
+              <!-- Attendance Statistics -->
+              <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                  <div class="stats-card">
+                    <div class="stats-icon">
+                      <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stats-title">Total Sessions</div>
+                    <div class="stats-value">{{ getAttendanceStats().total }}</div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="stats-card">
+                    <div class="stats-icon">
+                      <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stats-title">Présences</div>
+                    <div class="stats-value">{{ getAttendanceStats().present }}</div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="stats-card">
+                    <div class="stats-icon">
+                      <i class="fas fa-times-circle"></i>
+                    </div>
+                    <div class="stats-title">Absences</div>
+                    <div class="stats-value">{{ getAttendanceStats().absent }}</div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="stats-card">
+                    <div class="stats-icon">
+                      <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="stats-title">Taux de Présence</div>
+                    <div class="stats-value">{{ getAttendanceStats().percentage }}%</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Attendance History -->
+              <div class="table-container">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Session</th>
+                      <th>Statut</th>
+                      <th>Durée</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let attendance of getAttendanceTableData()">
+                      <td>{{ attendance.date | date:'dd/MM/yyyy' }}</td>
+                      <td>{{ attendance.session }}</td>
+                      <td>
+                        <span 
+                          class="badge"
+                          [class.badge-success]="attendance.status === 'Présent'"
+                          [class.badge-danger]="attendance.status === 'Absent'">
+                          {{ attendance.status }}
+                        </span>
+                      </td>
+                      <td>{{ attendance.duration }}</td>
+                    </tr>
+                    <tr *ngIf="getAttendanceTableData().length === 0">
+                      <td colspan="4" class="text-center text-muted py-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Aucune donnée de présence disponible
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

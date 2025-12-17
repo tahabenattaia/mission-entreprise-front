@@ -1,0 +1,226 @@
+<div class="container-fluid">
+    <!-- En-tête avec titre et actions -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="dashboard-title">Gestion des Avis Visiteurs</h1>
+        <p class="text-muted">Consultez et gérez les avis laissés par les visiteurs du site</p>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-secondary" (click)="exporterAvis()">
+          <i class="fas fa-download me-1"></i> Exporter CSV
+        </button>
+        <button class="btn btn-save" (click)="rafraichir()">
+          <i class="fas fa-sync-alt me-1"></i> Actualiser
+        </button>
+      </div>
+    </div>
+  
+    <!-- Statistiques -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="card">
+          <div class="card-body text-center">
+            <div class="stat-icon text-primary mb-2">
+              <i class="fas fa-comments fa-2x"></i>
+            </div>
+            <h3 class="stat-number">{{ totalAvis }}</h3>
+            <p class="stat-label mb-0">Total des avis</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card">
+          <div class="card-body text-center">
+            <div class="stat-icon text-warning mb-2">
+              <i class="fas fa-star fa-2x"></i>
+            </div>
+            <h3 class="stat-number">{{ avisNouveaux }}</h3>
+            <p class="stat-label mb-0">Nouveaux avis</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card">
+          <div class="card-body text-center">
+            <div class="stat-icon text-success mb-2">
+              <i class="fas fa-check-circle fa-2x"></i>
+            </div>
+            <h3 class="stat-number">{{ avisLus }}</h3>
+            <p class="stat-label mb-0">Avis lus</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card">
+          <div class="card-body text-center">
+            <div class="stat-icon text-secondary mb-2">
+              <i class="fas fa-archive fa-2x"></i>
+            </div>
+            <h3 class="stat-number">{{ avisArchives }}</h3>
+            <p class="stat-label mb-0">Avis archivés</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Filtres et recherche -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0">Filtres et Recherche</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="searchInput" class="form-label">Rechercher dans les avis</label>
+            <input 
+              type="text" 
+              id="searchInput"
+              class="form-control" 
+              placeholder="Rechercher par contenu..."
+              [(ngModel)]="searchTerm"
+              (input)="onSearchChange()">
+          </div>
+          <div class="col-md-3">
+            <label for="statutFilter" class="form-label">Filtrer par statut</label>
+            <select 
+              id="statutFilter"
+              class="form-control" 
+              [(ngModel)]="filtreStatut"
+              (change)="onFiltreStatutChange()">
+              <option value="TOUS">Tous les statuts</option>
+              <option value="NOUVEAU">Nouveaux</option>
+              <option value="LU">Lus</option>
+              <option value="ARCHIVE">Archivés</option>
+            </select>
+          </div>
+          <div class="col-md-3 d-flex align-items-end">
+            <button class="btn btn-light w-100" (click)="searchTerm = ''; filtreStatut = 'TOUS'; onSearchChange()">
+              <i class="fas fa-times me-1"></i> Réinitialiser
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement des avis...</span>
+      </div>
+      <p class="mt-3 text-muted">Chargement des avis...</p>
+    </div>
+  
+    <!-- Error State -->
+    <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+      <i class="fas fa-exclamation-triangle me-2"></i>
+      {{ errorMessage }}
+    </div>
+  
+    <!-- Liste des avis -->
+    <div *ngIf="!isLoading && !errorMessage" class="card">
+      <div class="card-header">
+        <h5 class="mb-0">
+          Liste des Avis 
+          <span class="badge badge-pill ms-2">{{ avisAffiches.length }} / {{ totalAvis }}</span>
+        </h5>
+      </div>
+      <div class="card-body">
+        <!-- Table responsive -->
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Contenu</th>
+                <th>Date</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let avis of avisAffiches" 
+                  class="animate__animated animate__fadeIn"
+                  [class.table-warning]="avis.statut === 'NOUVEAU'">
+                <td>{{ avis.id }}</td>
+                <td>
+                  <div class="avis-content">
+                    {{ avis.contenu }}
+                  </div>
+                </td>
+                <td>
+                  <small>{{ avis.dateCreation | date:'dd/MM/yyyy HH:mm' }}</small>
+                </td>
+                <td>
+                  <span class="badge" [ngClass]="getStatutBadgeClass(avis.statut)">
+                    {{ getStatutText(avis.statut) }}
+                  </span>
+                </td>
+                <td>
+                  <div class="btn-group">
+                    <button 
+                      *ngIf="avis.statut === 'NOUVEAU'"
+                      class="btn btn-edit btn-sm"
+                      (click)="marquerCommeLu(avis)"
+                      title="Marquer comme lu">
+                      <i class="fas fa-eye"></i>
+                    </button>
+                    <button 
+                      *ngIf="avis.statut !== 'ARCHIVE'"
+                      class="btn btn-secondary btn-sm"
+                      (click)="archiverAvis(avis)"
+                      title="Archiver">
+                      <i class="fas fa-archive"></i>
+                    </button>
+                    <button 
+                      class="btn btn-delete btn-sm"
+                      (click)="supprimerAvis(avis)"
+                      title="Supprimer">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+  
+        <!-- Message si aucun avis -->
+        <div *ngIf="avisAffiches.length === 0" class="text-center py-4">
+          <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+          <h5 class="text-muted">Aucun avis trouvé</h5>
+          <p class="text-muted">
+            <span *ngIf="searchTerm || filtreStatut !== 'TOUS'">
+              Essayez de modifier vos critères de recherche.
+            </span>
+            <span *ngIf="!searchTerm && filtreStatut === 'TOUS'">
+              Aucun avis n'a encore été soumis par les visiteurs.
+            </span>
+          </p>
+        </div>
+  
+        <!-- Pagination -->
+        <nav *ngIf="totalPages > 1" aria-label="Navigation des avis">
+          <ul class="pagination justify-content-center mt-4">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <button class="page-link" (click)="changerPage(currentPage - 1)">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+            </li>
+            <li class="page-item" 
+                *ngFor="let page of [].constructor(totalPages); let i = index"
+                [class.active]="currentPage === i + 1">
+              <button class="page-link" (click)="changerPage(i + 1)">
+                {{ i + 1 }}
+              </button>
+            </li>
+            <li class="page-item" [class.disabled]="currentPage === totalPages">
+              <button class="page-link" (click)="changerPage(currentPage + 1)">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+  

@@ -1,0 +1,54 @@
+<div class="cancelled-sessions-container">
+  <div class="mb-3">
+    <button class="btn btn-back" (click)="goBack()">
+      <i class="fas fa-arrow-left"></i> Retour
+    </button>
+  </div>
+
+  <h1>Séances Annulées</h1>
+
+  <!-- Afficher un message si la liste est vide -->
+  <div *ngIf="cancelledSessions.length === 0" class="no-sessions">
+    <p>Aucune séance annulée trouvée.</p>
+  </div>
+
+  <!-- Afficher la liste des séances annulées -->
+  <div *ngFor="let session of cancelledSessions" class="session-card cancelled">
+    <div class="session-header">
+      <h2>{{ session.titre }}</h2>
+      <span class="cancelled-badge">ANNULÉE</span>
+    </div>
+
+    <div class="session-details">
+      <div class="detail-row">
+        <span class="detail-label">Date & Heure :</span>
+        <!-- Assure-toi que session.dateDebut et session.dateFin ne sont pas null -->
+        <span>
+          {{ session.dateDebut ? formatDate(session.dateDebut) : 'Date non disponible' }} - 
+          {{ session.dateFin ? formatTime(session.dateFin) : 'Heure non disponible' }}
+        </span>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Description :</span>
+        <span>{{ session.description || 'Aucune description fournie' }}</span>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Entraîneur :</span>
+        <span>{{ session.entraineur?.nom || 'Non assigné' }}</span>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Bassin :</span>
+        <span>{{ session.bassin?.nom || 'Non assigné' }}</span>
+      </div>
+
+      <div class="detail-row">
+        <span class="detail-label">Capacité :</span>
+        <!-- Sécurité si participants est null -->
+        <span>{{ session.capaciteMax }}</span>
+      </div>
+    </div>
+  </div>
+</div>
